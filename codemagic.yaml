@@ -35,7 +35,9 @@ workflows:
         script: xcode-project use-profiles --project ios/App/App.xcodeproj
       - name: Número de compilación
         script: |
-          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0) + 1))
+          cd ios/App
+          LAST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null | tail -1 | tr -dc '0-9')
+          agvtool new-version -all $(( ${LAST:-0} + 1 ))
       - name: Compilar IPA
         script: |
           xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
