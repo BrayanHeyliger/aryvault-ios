@@ -16,6 +16,25 @@ workflows:
       - name: Crear proyecto iOS
         script: |
           npx cap add ios
+          # Los Pods no admiten perfiles de firma: se desactiva la firma solo en ellos
+          python3 - <<'PY'
+          import re
+          p = "ios/App/Podfile"
+          s = open(p).read()
+          add = (
+              "  installer.pods_project.targets.each do |t|\n"
+              "    t.build_configurations.each do |c|\n"
+              "      c.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'\n"
+              "      c.build_settings['CODE_SIGNING_REQUIRED'] = 'NO'\n"
+              "    end\n"
+              "  end\n"
+          )
+          new, n = re.subn(r"post_install do \|installer\|\n", lambda m: m.group(0) + add, s, count=1)
+          if n == 0:
+              new = s + "\npost_install do |installer|\n" + add + "end\n"
+          open(p, "w").write(new)
+          PY
+          cat ios/App/Podfile
           npx cap sync ios
       - name: Cifrado exento (formulario de exportación)
         script: |
