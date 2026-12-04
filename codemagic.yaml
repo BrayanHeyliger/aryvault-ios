@@ -22,6 +22,25 @@ workflows:
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist || true
       - name: Preparar llavero
         script: keychain initialize
+      - name: Limpiar certificados viejos de Apple
+        script: |
+          # Apple permite solo 2 certificados de distribucion. Los anteriores
+          # (de builds fallidos) ya no tienen su llave privada: se borran.
+          app-store-connect certificates list --type DISTRIBUTION --json > certs.json 2>/dev/null || echo "[]" > certs.json
+          python3 - <<'PY'
+          import json, subprocess
+          try:
+              data = json.load(open("certs.json"))
+          except Exception:
+              data = []
+          if isinstance(data, dict):
+              data = data.get("data", [])
+          for c in data:
+              cid = c.get("id") if isinstance(c, dict) else None
+              if cid:
+                  print("Borrando certificado", cid)
+                  subprocess.run(["app-store-connect", "certificates", "delete", cid, "--ignore-not-found"])
+          PY
       - name: Crear certificado y perfil de Apple (automatico)
         script: |
           ssh-keygen -t rsa -b 2048 -m PEM -f "$HOME/cert_key" -q -N ""
