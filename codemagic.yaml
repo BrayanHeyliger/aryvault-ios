@@ -21,11 +21,13 @@ workflows:
           import re
           p = "ios/App/Podfile"
           s = open(p).read()
+          s = re.sub(r"platform :ios, '[0-9.]+'", "platform :ios, '15.0'", s)
           add = (
               "  installer.pods_project.targets.each do |t|\n"
               "    t.build_configurations.each do |c|\n"
               "      c.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'\n"
               "      c.build_settings['CODE_SIGNING_REQUIRED'] = 'NO'\n"
+              "      c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'\n"
               "    end\n"
               "  end\n"
           )
@@ -34,6 +36,8 @@ workflows:
               new = s + "\npost_install do |installer|\n" + add + "end\n"
           open(p, "w").write(new)
           PY
+          # Xcode 27 exige iOS 15 o superior
+          perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
           cat ios/App/Podfile
           npx cap sync ios
       - name: Cifrado exento (formulario de exportación)
