@@ -11,6 +11,7 @@ workflows:
         bundle_identifier: com.aryvault.app
       vars:
         BUNDLE_ID: "com.aryvault.app"
+        APP_STORE_APPLE_ID: 6843023457
       node: 20
     scripts:
       - name: Instalar dependencias
