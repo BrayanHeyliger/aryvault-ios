@@ -1,0 +1,38 @@
+workflows:
+  ios-testflight:
+    name: AryVault iOS -> TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: AryVault-API   # nombre de la clave que crees en Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.aryvault.app
+      vars:
+        BUNDLE_ID: "com.aryvault.app"
+      node: 20
+    scripts:
+      - name: Instalar dependencias
+        script: npm install
+      - name: Crear proyecto iOS
+        script: |
+          npx cap add ios
+          npx cap sync ios
+      - name: Cifrado exento (formulario de exportación)
+        script: |
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist || true
+      - name: Preparar firma
+        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Número de compilación
+        script: |
+          agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0) + 1))
+      - name: Compilar IPA
+        script: |
+          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
