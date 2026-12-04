@@ -40,7 +40,8 @@ workflows:
           agvtool new-version -all $(( ${LAST:-0} + 1 ))
       - name: Compilar IPA
         script: |
-          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+          ls ios/App
+          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
