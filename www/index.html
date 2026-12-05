@@ -1457,19 +1457,41 @@ async function paintIntruders(host,tok){
 
 /* ---------- respaldo ---------- */
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const unb64=s=>{const x=atob(s),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return u};
 async function exportBackup(){
  if(isNative()&&!lsGet('av_bktip',0)){if(!await confirmBox('Guárdalo en iCloud','En la hoja que se abre elige «Guardar en Archivos» y después iCloud Drive. Así tu respaldo queda a salvo aunque cambies de teléfono. Sigue cifrado.','Continuar'))return;try{localStorage.setItem('av_bktip','1')}catch(e){}}
- const vs=await DB.all('vaults'),its=await DB.all('items'),bl=await DB.all('blobs');
- const pack=o=>{const r={};for(const k in o){if(k==='bio')continue;const v=o[k];r[k]=v instanceof Uint8Array?{$b:b64(v)}:v}return r};
- const out={app:'aryvault',v:1,vaults:vs.map(pack),items:its.map(pack),blobs:bl.map(pack)};
- const ok=await saveOut('aryvault-respaldo-'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(out)],{type:'application/json'}));if(ok){try{localStorage.setItem('av_bk',Date.now())}catch(e){}toast(isNative()?'Respaldo guardado. Revisa que quedó en iCloud Drive':'Respaldo listo (sigue cifrado)',3600)}
+ let ok=false;
+ try{
+  const pack=o=>{const r={};for(const k in o){if(k==='bio')continue;const v=o[k];r[k]=v instanceof Uint8Array?{$b:b64(v)}:v}return r};
+  const parts=[new Blob(['{"app":"aryvault","v":2,\n'])];
+  const names=['vaults','items','blobs'];
+  for(let s=0;s<names.length;s++){
+   const keys=await DB.keys(names[s]);
+   parts.push(new Blob(['"'+names[s]+'":[\n']));
+   for(let i=0;i<keys.length;i++){const r=await DB.get(names[s],keys[i]);if(!r)continue;parts.push(new Blob([JSON.stringify(pack(r))+(i<keys.length-1?',':'')+'\n']));await new Promise(z=>setTimeout(z,0))}
+   parts.push(new Blob([s<2?'],\n':']\n}']));
+  }
+  ok=await saveOut('aryvault-respaldo-'+new Date().toISOString().slice(0,10)+'.json',new Blob(parts,{type:'application/json'}));
+ }catch(e){toast('No se pudo crear el respaldo (muy grande para la memoria). Intenta con menos archivos.',4200);return}
+ if(ok){try{localStorage.setItem('av_bk',Date.now())}catch(e){}toast(isNative()?'Respaldo guardado. Revisa que quedó en iCloud Drive':'Respaldo listo (sigue cifrado)',3600)}
 }
 async function importBackup(f){
  if(!f)return;
- try{const d=JSON.parse(await f.text());if(d.app!=='aryvault')throw 0;
-  const unpack=o=>{const r={};for(const k in o){const v=o[k];r[k]=v&&v.$b!==undefined?unb64(v.$b):v}return r};
-  for(const v of d.vaults)await DB.put('vaults',unpack(v));for(const i of d.items)await DB.put('items',unpack(i));for(const b of d.blobs)await DB.put('blobs',unpack(b));
+ const unpack=o=>{const r={};for(const k in o){const v=o[k];r[k]=v&&v.$b!==undefined?unb64(v.$b):v}return r};
+ try{
+  const head=await f.slice(0,64).text();
+  if(head.startsWith('{"app":"aryvault","v":2,')){
+   const st={vaults:'vaults',items:'items',blobs:'blobs'};let cur=null,n=0,buf='';
+   const line=async l=>{l=l.trim();if(!l)return;const m=l.match(/^"(vaults|items|blobs)":\[$/);if(m){cur=st[m[1]];return}
+    if(l[0]==='{'&&cur){await DB.put(cur,unpack(JSON.parse(l.endsWith(',')?l.slice(0,-1):l)));n++}else if(l[0]===']')cur=null};
+   const rd=f.stream().getReader(),dec=new TextDecoder();
+   for(;;){const {done,value}=await rd.read();if(done)break;let a0=buf.length;buf+=dec.decode(value,{stream:true});let k;while((k=buf.indexOf('\n',a0))>=0){const l=buf.slice(0,k);buf=buf.slice(k+1);await line(l);a0=0}}
+   await line(buf+dec.decode());
+   if(!n)throw 0;
+  }else{
+   const d=JSON.parse(await f.text());if(d.app!=='aryvault')throw 0;
+   for(const v of d.vaults)await DB.put('vaults',unpack(v));for(const i of d.items)await DB.put('items',unpack(i));for(const b of d.blobs)await DB.put('blobs',unpack(b));
+  }
   toast('Respaldo importado. Abre con tu patrón.');if(S)clearSession();setView('lock');
  }catch(e){toast('Ese archivo no es un respaldo de AryVault')}
 }
