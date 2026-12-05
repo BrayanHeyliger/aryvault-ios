@@ -258,6 +258,7 @@ textarea.inp{font-family:inherit;height:130px;padding:16px 18px;resize:none;line
 .chk{display:flex;flex-direction:column;gap:7px;font-size:13.5px;text-align:left}.chk h3{font-size:16px;margin-bottom:2px}
 .chk button{display:flex;align-items:center;gap:8px;text-align:left;font-size:13.5px}
 .chk i{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;flex:none}
+.chk .ch2{margin-left:auto;font-size:12px;font-weight:600;color:#B8A8FF}.hero{gap:14px;padding:13px 15px}.ring,.ring svg{width:68px;height:68px}.ring b{font-size:18px}.chk{gap:9px}
 .chk .y i{background:var(--ok);color:#06251a}.chk .n i{border:1.5px solid var(--mu);color:transparent}.chk .n{color:var(--mu)}
 .wrn{display:flex;gap:10px;align-items:center;padding:11px 14px;margin-top:10px;border-radius:16px;background:rgba(255,196,87,.1);border:1px solid rgba(255,196,87,.28);font-size:13px;text-align:left}.wrn svg{flex:none;color:#ffc457}.wrn b{color:#ffc457;font-weight:700}
 .nov{display:flex;gap:12px;align-items:center;padding:11px 12px;margin-top:10px;border-radius:18px;background:linear-gradient(120deg,rgba(124,92,255,.22),rgba(76,141,255,.08));border:1px solid rgba(124,92,255,.35);text-align:left;width:100%}
@@ -397,6 +398,25 @@ async function nativeInit(){
  try{if(!await loadScript('native.js')||!window.__AVN)return;NV=window.__AVN}catch(e){return}
  try{const r=await NV.BiometricAuth.checkBiometry();nativeBio=!!r.isAvailable}catch(e){}
  try{await nativeSync()}catch(e){}
+ checkUpdate().then(()=>{if(updInfo&&typeof render==='function'&&!document.querySelector('.ov'))try{render()}catch(e){}});
+}
+
+/* ---------- novedades y avisos de actualización ---------- */
+const APP_V='1.1';
+const NEWS=[['1.1','Intrusos, voz y Face ID',['Foto del intruso desde el primer intento, con carpeta para verlas','Notas de voz con buscador','Face ID real en la app','Copia cifrada extra para que no pierdas tus datos','Ajustes con secciones y botón de volver']]];
+let updInfo=null;
+const cmpV=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0};
+function showNews(all){
+ const list=(all?NEWS:NEWS.slice(0,1));
+ const o=sheet(`<h2>${all?'Novedades':'Qué hay de nuevo'}</h2>${list.map(n=>`<p class="mu" style="font-size:14px;margin:12px 0 6px;font-weight:600;letter-spacing:.04em">VERSIÓN ${n[0]} · ${esc(n[1])}</p>${n[2].map(t=>`<div class="row" style="padding:11px 0;font-size:16px;gap:12px"><span class="ic" style="width:30px;height:30px;border-radius:10px;color:var(--ok)">${SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16)}</span><span>${esc(t)}</span></div>`).join('')}`).join('')}<div class="sp"></div><button class="btn pri" id="nwx">Entendido</button>`);
+ $('#nwx',o).onclick=()=>o.remove();
+}
+function maybeNews(){let v=null;try{v=localStorage.getItem('av_ver')}catch(e){}try{localStorage.setItem('av_ver',APP_V)}catch(e){}
+ if(v!==APP_V&&tourSeen()&&!document.querySelector('#ixv'))showNews(false)}
+async function checkUpdate(){
+ if(!isNative())return;
+ try{const r=await fetch('https://itunes.apple.com/lookup?bundleId=com.aryvault.app',{cache:'no-store'}),j=await r.json(),a=j.results&&j.results[0];
+  if(a&&cmpV(a.version,APP_V)>0)updInfo={v:a.version,url:a.trackViewUrl}}catch(e){}
 }
 
 /* ---------- cifrado ---------- */
@@ -704,7 +724,7 @@ async function startSetup(){
  const name=await askText('Nombre de la bóveda','Solo tú lo verás.','Mi bóveda','Mi bóveda')||'Mi bóveda';
  const s=await createVault(p,name);await phraseScreen(s.phrase);openSession(s);
 }
-async function openSession(s){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}S=s;fails=0;lockUntil=0;saveLock();folder=null;sect=null;sq2='';await loadItems();setView('vault');if(!s.dz)setTimeout(showIntruders,450)}
+async function openSession(s){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}S=s;fails=0;lockUntil=0;saveLock();folder=null;sect=null;sq2='';await loadItems();setView('vault');if(!s.dz){setTimeout(showIntruders,450);setTimeout(maybeNews,1100)}}
 let calcOpen=false;
 const getCalcCode=()=>{try{return localStorage.getItem('av_calc')||''}catch(e){return ''}};
 const getTheme=()=>{try{return localStorage.getItem('av_theme')||'base'}catch(e){return 'base'}};
@@ -801,7 +821,7 @@ function hold(el,fn){let t=null,fired=false;
  ['pointerup','pointerleave','pointercancel','pointermove'].forEach(e=>el.addEventListener(e,()=>clearTimeout(t)));
  el.addEventListener('contextmenu',e=>e.preventDefault());
  el.addEventListener('click',e=>{if(fired){e.stopImmediatePropagation();e.preventDefault();fired=false}},true)}
-async function fillThumbs(host){host.querySelectorAll('[data-t]').forEach(async im=>{const it=items.find(x=>x.id===im.dataset.t),u=it&&await thumbURL(it);if(u)im.src=u})}
+async function fillThumbs(host){host.querySelectorAll('[data-t]').forEach(async im=>{const it=items.find(x=>x.id===im.dataset.t),u=it&&await thumbURL(it);if(u)im.src=u;else if(im.parentElement)im.parentElement.innerHTML='<span style="display:grid;place-items:center;width:100%;height:100%;color:var(--mu)">'+SV(P.img,28)+'</span>'})}
 
 /* ---- sanitizar notas ---- */
 const OKT=new Set('DIV P BR B STRONG I EM U S STRIKE DEL H1 H2 H3 UL OL LI BLOCKQUOTE PRE CODE A IMG TABLE TBODY THEAD TR TD TH SPAN HR'.split(' '));
@@ -859,8 +879,9 @@ function lobbyScreen(){
  app.innerHTML=`<div class="scr" style="padding-bottom:120px"><div class="hdr"><div style="min-width:0;text-align:left"><p class="mu" style="font-size:15px">${greet()}</p><h1 style="font-size:clamp(28px,8vw,32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.name)}</h1></div>
  <div style="display:flex;gap:8px"><button class="ib" id="lk" aria-label="Bloquear">${I.lock}</button><button class="ib" id="st" aria-label="Ajustes">${I.gear}</button></div></div>
  ${S.dz?'':`<div class="hero"><div class="ring"><svg viewBox="0 0 84 84" fill="none" stroke-width="7" stroke-linecap="round"><defs><linearGradient id="rg"><stop offset="0" stop-color="#3DDC97"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient></defs><circle cx="42" cy="42" r="${R}" stroke="rgba(255,255,255,.12)"/><circle cx="42" cy="42" r="${R}" stroke="url(#rg)" stroke-dasharray="${(C*sc.pct/100).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${sc.pct}%</b></div>
- <div class="chk"><h3>Seguridad de tu bóveda</h3>${sc.rows.map(r=>`<button class="${r[1]?'y':'n'}" ${r[2]&&!r[1]?`data-fix="${r[2]}"`:''}><i>✓</i>${r[0]}</button>`).join('')}</div></div>`}
+ <div class="chk"><h3>${sc.rows.every(r=>r[1])?'Tu bóveda está protegida':'Seguridad de tu bóveda'}</h3>${sc.rows.filter(r=>!r[1]).map(r=>`<button class="n" ${r[2]?`data-fix="${r[2]}"`:''}><i>✓</i>${r[0]}<span class="ch2">Activar</span></button>`).join('')||'<p class="mu" style="font-size:13.5px">Todo en orden</p>'}</div></div>`}
  ${bk&&!S.dz?`<div class="wrn">${SV(P.warn,18)}<span>${last?'Hace '+Math.max(1,Math.round((Date.now()-last)/864e5))+' días sin respaldo.':'Aún no has hecho un respaldo.'} <b id="bkg" style="cursor:pointer">Respaldar</b></span></div>`:''}
+ ${updInfo&&!S.dz?`<div class="nov" id="upd"><span class="ico2">${SV(P.star)}</span><span style="flex:1"><b>Nueva versión ${esc(updInfo.v)}</b><small>Actualiza para tener lo último</small></span><span class="tag">Actualizar</span></div>`:''}
  ${showNov?`<div class="nov" id="nv"><span class="ico2">${SV(P.star)}</span><span style="flex:1"><b><span class="tag2">NUEVO</span>Ahora puedes buscar</b><small>Encuentra fotos y notas al instante</small></span><span class="x" id="nvx" aria-label="Cerrar">${SV('<path d="M6 6l12 12M18 6L6 18"/>',16)}</span></div>`:''}
  <p class="lbl" style="margin-top:14px">Acciones rápidas</p>
  <div class="qa"><button id="q1"><span class="ico2">${SV(P.cam)}</span>Foto</button><button id="q2"><span class="ico2">${SV(P.scan)}</span>Escanear</button><button id="q3"><span class="ico2">${SV(P.note)}</span>Nota</button><button id="q4"><span class="ico2">${SV(P.mic)}</span>Voz</button></div>
@@ -873,6 +894,7 @@ function lobbyScreen(){
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openViewer(items.find(x=>x.id===b.dataset.r),rec));
  app.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{settings();const t=$('#'+b.dataset.fix);if(t)t.click()});
  const g=$('#bkg');if(g)g.onclick=async()=>{picking=true;await exportBackup();picking=false;render()};
+ const ud=$('#upd');if(ud)ud.onclick=()=>{try{window.open(updInfo.url,'_blank')}catch(e){}};
  const nx=$('#nvx');if(nx)nx.onclick=e=>{e.stopPropagation();try{localStorage.setItem('av_nov','2')}catch(er){}render()};
  const nv=$('#nv');if(nv)nv.onclick=()=>{try{localStorage.setItem('av_nov','2')}catch(er){}sect='search';sq2='';render();setTimeout(()=>{const s=$('#sq');if(s)s.focus()},150)};
  $('#lk').onclick=lockNow;$('#st').onclick=settings;$('#fb').onclick=addMenu;
@@ -1046,7 +1068,7 @@ function settings(){
  <div class="gt">Apariencia</div><div class="grp"><button class="row" id="s10"><span class="ic">${I.grid}</span><span>Apariencia<small>Cambia la pantalla de apertura</small></span><span class="tag">Pro</span></button><button class="row dis"><span class="ic">${I.key}</span><span>Icono disfrazado<small>Solo en la app nativa</small></span><span class="tag">App</span></button></div>
  <div class="gt">Bóvedas</div><div class="grp"><button class="row" id="s1"><span class="ic">${I.edit}</span><span>Renombrar bóveda</span></button><button class="row" id="s4"><span class="ic">${I.plus2}</span><span>Crear otra bóveda<small>Otro patrón abre otra bóveda</small></span></button></div>
  <div class="gt">Respaldo</div><div class="grp"><button class="row" id="s5"><span class="ic">${I.dl}</span><span>Exportar respaldo cifrado<small>Todas tus bóvedas, siguen cifradas</small></span></button><label class="row" style="cursor:pointer"><span class="ic">${I.up}</span><span>Importar respaldo<small>Une un respaldo a este dispositivo</small></span><input type="file" id="s6" accept=".json,application/json" hidden></label></div>
- <div class="gt">Ayuda</div><div class="grp"><button class="row" id="s11"><span class="ic">${I.play}</span><span>Guía de uso<small>Cómo funciona AryVault, paso a paso</small></span></button></div>
+ <div class="gt">Ayuda</div><div class="grp"><button class="row" id="s14"><span class="ic">${I.star||I.play}</span><span>Novedades<small>Versión ${APP_V}</small></span></button><button class="row" id="s11"><span class="ic">${I.play}</span><span>Guía de uso<small>Cómo funciona AryVault, paso a paso</small></span></button></div>
  <div class="grp" style="margin-top:18px"><button class="row" id="s7" style="color:var(--er)"><span class="ic" style="color:var(--er)">${I.trash}</span><span>Eliminar esta bóveda</span></button></div>
  <p class="mu" style="font-size:14px;line-height:1.55;margin:16px 4px 6px">AES-256-GCM con clave derivada de tu patrón (PBKDF2, 200 000 vueltas). Todo ocurre en este dispositivo.</p></div>`,'full st');
  $('#sbk',o).onclick=()=>o.remove();
@@ -1063,6 +1085,7 @@ function settings(){
   if(!await confirmBox('Huella o Face ID','Podrás abrir esta bóveda con tu biometría. Ojo: si alguien te obliga a desbloquear, la biometría no activa el modo de coacción.','Activar'))return;
   if(await bioEnable())toast('Biometría activada')};
  $('#s11',o).onclick=()=>{o.remove();showTour()};
+ $('#s14',o).onclick=()=>showNews(true);
  const b8=$('#s8',o);if(b8)b8.onclick=()=>{o.remove();isPro()?setupDuress():plusScreen()};
  $('#s9',o).onclick=async()=>{o.remove();if(!isPro()&&!S.vault.ipub){plusScreen();return}await toggleIntruder()};
  $('#s7',o).onclick=async()=>{o.remove();if(!await confirmBox('¿Eliminar esta bóveda?','Se borrarán todos sus archivos. No hay forma de recuperarlos.','Eliminar bóveda',true))return;
