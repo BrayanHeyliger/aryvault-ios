@@ -95,7 +95,16 @@ workflows:
       - name: Compilar IPA
         script: |
           ls ios/App
-          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --disable-xcpretty
+          set +e
+          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --disable-xcpretty 2>&1 | tee build_full.log
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" -ne 0 ]; then
+            echo ""
+            echo "=================== RESUMEN DE ERRORES ==================="
+            grep -E "error:|error •|fatal error|Command SwiftCompile failed|Compiling failed" build_full.log | sed 's/^ *//' | sort -u | head -40
+            echo "=========================================================="
+          fi
+          exit $RC
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
