@@ -2,5 +2,9 @@
   "appId": "com.aryvault.app",
   "appName": "AryVault",
   "webDir": "www",
-  "ios": { "contentInset": "never", "backgroundColor": "#0A0C16" }
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0A0C16",
+    "scrollEnabled": false
+  }
 }
