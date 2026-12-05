@@ -415,11 +415,31 @@ async function nativeSync(){
   for(const id of ids){if(have.has(id))continue;const v=await DB.get(st,id);if(v)mirror(()=>mirPut(st,v))}
  }}
 const loadScript=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s)});
+/* ---------- compras (RevenueCat) ---------- */
+const RC_KEY='appl_REEMPLAZAR_CON_TU_CLAVE',FREE_MAX=30,PRIVACY_URL='https://brayanheyliger.github.io/aryvault-ios/privacy.html',TERMS_URL='https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+let rcReady=false,rcPk={};
+const setPro=on=>{try{if(on)localStorage.setItem('av_pro','1');else localStorage.removeItem('av_pro')}catch(e){}};
+const rcApply=ci=>{const on=!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active.pro);const was=isPro();setPro(on);if(was&&!on){try{localStorage.setItem('av_theme','base')}catch(e){}}return on};
+async function rcInit(){
+ if(!NV||!NV.Purchases||RC_KEY.indexOf('REEMPLAZAR')>=0)return;
+ try{await NV.Purchases.configure({apiKey:RC_KEY});rcReady=true;
+  rcApply((await NV.Purchases.getCustomerInfo()).customerInfo);
+  try{NV.Purchases.addCustomerInfoUpdateListener(ci=>{rcApply(ci)})}catch(e){}
+ }catch(e){}
+}
+async function rcPackages(){
+ if(!rcReady)return {};
+ try{const of=await NV.Purchases.getOfferings(),cur=of&&of.current,m={};((cur&&cur.availablePackages)||[]).forEach(p=>{const t=p.packageType;m[t==='MONTHLY'?'monthly':t==='ANNUAL'?'yearly':t==='LIFETIME'?'life':p.identifier]=p});return m}catch(e){return {}}
+}
+const freeLeft=()=>isPro()?1e9:Math.max(0,FREE_MAX-items.filter(x=>x.kind==='file'&&x.mime!=='text/html').length);
+function limitHit(){toast('Llegaste al límite gratis de '+FREE_MAX+' archivos',3000);setTimeout(()=>plusScreen('Llegaste al límite de '+FREE_MAX+' archivos gratis. Con Pro guardas sin límite. Lo que ya guardaste sigue a salvo y puedes verlo y exportarlo siempre.'),350)}
+
 async function nativeInit(){
  if(!isNative())return;
  try{if(!await loadScript('native.js')||!window.__AVN)return;NV=window.__AVN}catch(e){return}
  try{const r=await NV.BiometricAuth.checkBiometry();nativeBio=!!r.isAvailable}catch(e){}
  try{await nativeSync()}catch(e){}
+ await rcInit();
  checkUpdate().then(()=>{if(updInfo&&typeof render==='function'&&!document.querySelector('.ov'))try{render()}catch(e){}});
 }
 
@@ -685,6 +705,7 @@ function mkThumb(blob,isVideo){return new Promise(res=>{
  else{const im=new Image();im.onload=()=>{try{fin(im)}catch(e){res(null)}URL.revokeObjectURL(url)};im.onerror=()=>{URL.revokeObjectURL(url);res(null)};im.src=url}
 })}
 async function addBlob(blob,name,mime,parent,extra){
+ if(mime!=='text/html'&&freeLeft()<1)throw new Error('limit');
  const id=uid(),bytes=new Uint8Array(await blob.arrayBuffer()),d=await seal(S.key,bytes);
  await DB.put('blobs',{id,iv:d.iv,ct:d.ct});
  let tiv=null,tct=null;const isImg=mime.startsWith('image/'),isVid=mime.startsWith('video/');
@@ -924,7 +945,7 @@ function lobbyScreen(){
  const nv=$('#nv');if(nv)nv.onclick=()=>{try{localStorage.setItem('av_nov','2')}catch(er){}sect='search';sq2='';render();setTimeout(()=>{const s=$('#sq');if(s)s.focus()},150)};
  $('#lk').onclick=lockNow;$('#st').onclick=settings;$('#fb').onclick=addMenu;
  $('#q1').onclick=()=>capPick(f=>ingest([f]));
- $('#q2').onclick=()=>capPick(async f=>{try{await addBlob(await scanFix(f),'Escaneo '+stamp()+'.jpg','image/jpeg',null);toast('Documento escaneado y cifrado');render()}catch(e){toast('No se pudo escanear')}});
+ $('#q2').onclick=()=>{if(freeLeft()<1){limitHit();return}capPick(async f=>{try{await addBlob(await scanFix(f),'Escaneo '+stamp()+'.jpg','image/jpeg',null);toast('Documento escaneado y cifrado');render()}catch(e){toast('No se pudo escanear')}})};
  $('#q3').onclick=async()=>{await noteEditor(null);render()};
  $('#q4').onclick=recVoice;
 }
@@ -938,6 +959,7 @@ async function scanFix(file){
  x.putImageData(im,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.85));
 }
 async function recVoice(){
+ if(freeLeft()<1){limitHit();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Este dispositivo no permite grabar aquí',3400);return}
  let st;try{picking=true;st=await navigator.mediaDevices.getUserMedia({audio:true});picking=false}catch(e){picking=false;toast('Sin permiso de micrófono',3200);return}
  const ch=[],mr=new MediaRecorder(st),t0=Date.now();mr.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
@@ -1036,6 +1058,7 @@ function addMenu(){
 }
 async function ingest(files){
  if(!files.length)return;
+ let skipped=0;{const fl=freeLeft();if(fl<1){limitHit();return}if(fl<files.length){skipped=files.length-fl;files=files.slice(0,fl)}}
  const big=files.filter(f=>f.size>250*1048576);if(big.length){toast('Archivo muy grande ('+fmt(big[0].size)+'). El máximo recomendado es 250 MB.',4200);files=files.filter(f=>f.size<=250*1048576);if(!files.length)return}
  const o=overlay(`<div class="sheet"><div class="grab"></div><h2 id="ig">Cifrando…</h2><p class="mu" id="ip" style="font-size:13px;margin-top:6px"></p><div class="prog"><i id="ib"></i></div></div>`);
  let n=0;
@@ -1045,6 +1068,7 @@ async function ingest(files){
   n++;$('#ib',o).style.width=(n/files.length*100)+'%';
  }
  o.remove();render();toast(n+(n===1?' archivo cifrado y guardado':' archivos cifrados y guardados'));
+ if(skipped)setTimeout(limitHit,1800);
 }
 function itemMenu(it,re){
  const f=it.kind==='folder';
@@ -1118,7 +1142,7 @@ function settings(){
 }
 
 /* ---------- AryVault Pro ---------- */
-const FEATS=[[I.grid,'Apariencias','Aurora, Calculadora y más','Gratis: 1'],[I.shield,'Modo de coacción','Un patrón abre una bóveda señuelo',''],[I.cam,'Foto del intruso','Ve quién falló tu patrón',''],[I.plus2,'Bóvedas sin límite','Una por cada parte de tu vida','Gratis: 2'],['<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 5.5A8 8 0 0 1 20 11v1.5"/><path d="M4 11.5A8 8 0 0 1 5 8"/><path d="M8.5 20c.8-1.2 1.2-2.6 1.2-4.2v-3.3a2.5 2.5 0 0 1 5 0v1.3c0 2.2.6 4.2 1.8 5.7"/><path d="M12 16c0 1.7-.4 3.2-1.2 4.5"/><path d="M4.2 14.5c.2 1.7-.1 3.2-.7 4.5"/></svg>','Huella o Face ID','Abre tu bóveda sin dibujar el patrón',''],[I.lock,'Autobloqueo y buscador','Se cierra sola y encuentras todo al instante','']];
+const FEATS=[[I.img,'Archivos sin límite','Fotos, videos y documentos','Gratis: '+FREE_MAX],[I.grid,'Apariencias','Aurora, Calculadora y más','Gratis: 1'],[I.shield,'Modo de coacción','Un patrón abre una bóveda señuelo',''],[I.cam,'Foto del intruso','Ve quién falló tu patrón',''],[I.plus2,'Bóvedas sin límite','Una por cada parte de tu vida','Gratis: 2'],['<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 5.5A8 8 0 0 1 20 11v1.5"/><path d="M4 11.5A8 8 0 0 1 5 8"/><path d="M8.5 20c.8-1.2 1.2-2.6 1.2-4.2v-3.3a2.5 2.5 0 0 1 5 0v1.3c0 2.2.6 4.2 1.8 5.7"/><path d="M12 16c0 1.7-.4 3.2-1.2 4.5"/><path d="M4.2 14.5c.2 1.7-.1 3.2-.7 4.5"/></svg>','Huella o Face ID','Abre tu bóveda sin dibujar el patrón',''],[I.lock,'Autobloqueo y buscador','Se cierra sola y encuentras todo al instante','']];
 
 const GCHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const artPat=()=>{const pts=[[20,20],[50,20],[80,20],[20,50],[50,50],[80,50],[20,80],[50,80],[80,80]];return `<div class="halo"></div><svg viewBox="0 0 100 100" width="86%" height="86%"><polyline points="20,20 50,20 50,50 80,80 80,50" fill="none" stroke="url(#gg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="200" stroke-dashoffset="200" style="animation:draw 2.2s .3s ease forwards"/><defs><linearGradient id="gg"><stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient></defs>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#3a3f5c"/>`).join('')}</svg>`};
@@ -1159,22 +1183,39 @@ function proCelebrate(done){
   {art:()=>artIcon(I.grid),t:'Cambia tu apariencia',d:'En Ajustes, Apariencia: elige la pantalla de apertura, hasta una calculadora que oculta tu bóveda.'},
   {art:()=>artIcon(I.shield),t:'Activa tu protección',d:'En Ajustes, Modo de coacción y Foto del intruso: tú decides qué se activa y cuándo.'}
  ],{confetti:true,skip:'Omitir',done:'Empezar a disfrutar',onDone:done})}
-function plusScreen(){
- let plan='life';
+function plusScreen(why){
+ let plan='life',busy=false;
+ const PR={monthly:['US$2.99','al mes'],yearly:['US$9.99','al año'],life:['US$19.99','pago único']};
+ const px=k=>rcPk[k]&&rcPk[k].product&&rcPk[k].product.priceString?rcPk[k].product.priceString:PR[k][0];
  const draw=()=>{
-  const pro=isPro();
-  o.innerHTML=`<button class="ib x" id="px" aria-label="Cerrar">${I.x}</button><div class="hero"><div class="logo sm">${I.key}</div><h1>AryVault Pro</h1><p class="mu">${pro?'Tu plan Pro está activo':'Todo lo de AryVault, sin límites'}</p></div>
+  const pro=isPro(),nat=isNative();
+  o.innerHTML=`<button class="ib x" id="px" aria-label="Cerrar">${I.x}</button><div class="hero"><div class="logo sm">${I.key}</div><h1>AryVault Pro</h1><p class="mu">${pro?'Tu plan Pro está activo':(why||'Todo lo de AryVault, sin límites')}</p></div>
   ${FEATS.map(f=>`<div class="ft"><span class="ic">${f[0]}</span><span><b>${f[1]}</b><small>${f[2]}</small></span>${f[3]?`<span class="fr">${f[3]}</span>`:''}</div>`).join('')}
-  ${pro?'':`<div class="pl"><button data-p="monthly" class="${plan==='monthly'?'on':''}"><b>US$2.99</b><span>al mes</span></button><button data-p="yearly" class="${plan==='yearly'?'on':''}"><b>US$9.99</b><span>al año</span></button><button data-p="life" class="${plan==='life'?'on':''}"><em>Lanzamiento</em><s>US$29.99</s><b>US$19.99</b><span>pago único</span></button></div>`}
-  <button class="btn pri" id="pgo" style="margin-top:${pro?'22px':'4px'}">${pro?'Listo':(plan==='life'?'Comprar de por vida':'Probar 7 días gratis')}</button>
-  <p class="mu" style="text-align:center;font-size:13px;line-height:1.5;margin-top:12px">${pro?'':plan==='life'?'Un solo pago, sin renovaciones. Tuyo para siempre.':(plan==='yearly'?'Después US$9.99 al año. ':'Después US$2.99 al mes. ')+'Cancela cuando quieras.'}</p>
-  ${pro?`<button class="link" id="poff" style="width:100%">Desactivar Pro (demo)</button>`:''}`;
+  ${pro?'':`<div class="pl"><button data-p="monthly" class="${plan==='monthly'?'on':''}"><b>${px('monthly')}</b><span>al mes</span></button><button data-p="yearly" class="${plan==='yearly'?'on':''}"><b>${px('yearly')}</b><span>al año</span></button><button data-p="life" class="${plan==='life'?'on':''}"><em>Lanzamiento</em><b>${px('life')}</b><span>pago único</span></button></div>`}
+  <button class="btn pri" id="pgo" style="margin-top:${pro?'22px':'4px'}" ${busy?'disabled':''}>${pro?'Listo':busy?'Procesando…':(plan==='life'?'Comprar de por vida':'Probar 7 días gratis')}</button>
+  <p class="mu" style="text-align:center;font-size:13px;line-height:1.5;margin-top:12px">${pro?'':plan==='life'?'Un solo pago, sin renovaciones. Tuyo para siempre.':(plan==='yearly'?'Después '+px('yearly')+' al año. ':'Después '+px('monthly')+' al mes. ')+'Se renueva solo; cancela cuando quieras en los ajustes de tu Apple ID.'}</p>
+  ${pro?'':`<button class="link" id="prs" style="width:100%">Restaurar compras</button><p class="mu" style="text-align:center;font-size:12px;margin-top:6px"><a href="${TERMS_URL}" target="_blank" rel="noopener" style="color:inherit">Términos de uso</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener" style="color:inherit">Privacidad</a></p>`}
+  ${pro&&!nat?`<button class="link" id="poff" style="width:100%">Desactivar Pro (demo)</button>`:''}`;
   $('#px',o).onclick=()=>o.remove();
   o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{plan=b.dataset.p;draw()});
-  $('#pgo',o).onclick=()=>{if(!pro){try{localStorage.setItem('av_pro','1')}catch(e){}draw();proCelebrate(()=>{o.remove()})}else o.remove()};
-  const off=$('#poff',o);if(off)off.onclick=()=>{try{localStorage.removeItem('av_pro');localStorage.setItem('av_theme','base')}catch(e){}draw()};
+  $('#pgo',o).onclick=async()=>{
+   if(pro){o.remove();return}
+   if(!nat){setPro(true);draw();proCelebrate(()=>o.remove());return}
+   const pk=rcPk[plan];if(!rcReady||!pk){toast('Las compras estarán disponibles muy pronto',3200);return}
+   busy=true;draw();
+   try{const r=await NV.Purchases.purchasePackage({aPackage:pk});busy=false;if(rcApply(r.customerInfo)){draw();proCelebrate(()=>o.remove())}else{draw();toast('No se pudo activar. Prueba «Restaurar compras»',3600)}}
+   catch(e){busy=false;draw();if(!(e&&(e.userCancelled||/cancel/i.test(String(e.message||'')))))toast('No se completó la compra',3200)}
+  };
+  const rs=$('#prs',o);if(rs)rs.onclick=async()=>{
+   if(!nat){toast('Las compras se restauran desde la app del iPhone',3200);return}
+   if(!rcReady){toast('Las compras estarán disponibles muy pronto',3200);return}
+   try{const r=await NV.Purchases.restorePurchases();if(rcApply(r.customerInfo)){draw();toast('Compra restaurada. ¡Gracias!',3200)}else toast('No encontramos compras para restaurar',3400)}catch(e){toast('No se pudo restaurar. Revisa tu conexión',3400)}
+  };
+  const off=$('#poff',o);if(off)off.onclick=()=>{setPro(false);try{localStorage.setItem('av_theme','base')}catch(e){}draw()};
  };
- const o=overlay('','plus');draw();return o;
+ const o=overlay('','plus');draw();
+ if(isNative()&&rcReady)rcPackages().then(m=>{rcPk=m;if(o.isConnected&&!busy)draw()});
+ return o;
 }
 
 /* ---------- apariencias ---------- */
