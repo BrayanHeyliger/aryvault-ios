@@ -704,15 +704,33 @@ async function loadItems(){
  for(const r of raw){try{const m=await openJSON(S.key,r.miv,r.mct);out.push({id:r.id,rec:r,...m})}catch(e){}}
  items=out;
 }
+const thumbTried=new Set();
 async function thumbURL(it){
  if(thumbs.has(it.id))return thumbs.get(it.id);
- if(!it.rec.tct)return null;
+ if(!it.rec.tct){
+  // videos/fotos guardados sin portada: se genera una vez y se guarda cifrada
+  if(!(it.mime||'').match(/^(video|image)\//)||thumbTried.has(it.id))return null;thumbTried.add(it.id);
+  try{const bl=await fileBlob(it),t=await mkThumb(bl,it.mime.startsWith('video/'));if(!t)return null;const sl=await seal(S.key,t);it.rec.tiv=sl.iv;it.rec.tct=sl.ct;await DB.put('items',it.rec)}catch(e){return null}
+ }
  try{const b=await unseal(S.key,it.rec.tiv,it.rec.tct),u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));thumbs.set(it.id,u);return u}catch(e){return null}
 }
 function mkThumb(blob,isVideo){return new Promise(res=>{
- const fin=src=>{const W=320,c=document.createElement('canvas');c.width=W;c.height=W;const x=c.getContext('2d'),w=src.videoWidth||src.width,h=src.videoHeight||src.height,s=Math.max(W/w,W/h);x.drawImage(src,(W-w*s)/2,(W-h*s)/2,w*s,h*s);c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a))):res(null),'image/jpeg',.72)};
+ const fin=src=>{const W=320,c=document.createElement('canvas');c.width=W;c.height=W;const x=c.getContext('2d'),w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(!w||!h)throw new Error('sin tamaño');const s=Math.max(W/w,W/h);x.drawImage(src,(W-w*s)/2,(W-h*s)/2,w*s,h*s);c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a))):res(null),'image/jpeg',.72)};
  const url=URL.createObjectURL(blob);
- if(isVideo){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';const t=setTimeout(()=>{URL.revokeObjectURL(url);res(null)},4000);v.onloadeddata=()=>{v.currentTime=Math.min(.3,(v.duration||1)/2)};v.onseeked=()=>{clearTimeout(t);try{fin(v)}catch(e){res(null)}URL.revokeObjectURL(url)};v.onerror=()=>{clearTimeout(t);URL.revokeObjectURL(url);res(null)};v.src=url}
+ if(isVideo){
+  // iOS (WKWebView) solo decodifica el cuadro si el video está en el DOM, es mudo y con playsinline
+  const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('muted','');v.preload='auto';
+  v.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v);
+  let done=false,seeking=false;
+  const end=r=>{if(done)return;done=true;clearTimeout(t);try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();URL.revokeObjectURL(url);res(r)};
+  const grab=()=>{if(done)return;try{fin(v);done=true;clearTimeout(t);v.remove();URL.revokeObjectURL(url)}catch(e){end(null)}};
+  const t=setTimeout(()=>end(null),15000);
+  const seek=()=>{if(seeking||done)return;seeking=true;const d=v.duration;v.currentTime=isFinite(d)&&d>0?Math.min(.3,d/2):.1};
+  v.onloadedmetadata=seek;v.onloadeddata=()=>{if(!seeking)seek()};
+  v.onseeked=()=>{if(v.readyState>=2)grab();else v.onloadeddata=grab};
+  v.onerror=()=>end(null);
+  v.src=url;try{v.load();const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
+ }
  else{const im=new Image();im.onload=()=>{try{fin(im)}catch(e){res(null)}URL.revokeObjectURL(url)};im.onerror=()=>{URL.revokeObjectURL(url);res(null)};im.src=url}
 })}
 async function addBlob(blob,name,mime,parent,extra){
