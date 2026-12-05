@@ -13,7 +13,7 @@
     "@capacitor/filesystem": "^7.1.9",
     "@aparajita/capacitor-biometric-auth": "^9.1.2",
     "@aparajita/capacitor-secure-storage": "^7.1.6",
-    "@revenuecat/purchases-capacitor": "^11.3.2"
+    "@revenuecat/purchases-capacitor": "14.2.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
