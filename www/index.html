@@ -196,6 +196,7 @@ textarea.inp{font-family:inherit;height:130px;padding:16px 18px;resize:none;line
 .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .cb{aspect-ratio:1;border-radius:50%;background:var(--s2);font-size:28px;font-weight:400;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
 .cb:active{filter:brightness(1.4)}.cb.fn{background:#5F5E5A}.cb.op{background:var(--ac)}.cb.z{grid-column:span 2;aspect-ratio:auto;border-radius:99px;justify-content:start;padding-left:30px}.cb.eq{background:var(--ac2)}
+.cprac{position:absolute;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}.cprac .calc{flex:1;min-height:0;height:auto}.cprac .tip{margin:12px 18px 0;padding:14px 16px;border-radius:18px;background:rgba(124,92,255,.16);border:1px solid var(--line);font-size:15px;line-height:1.5}.cprac .tip strong{display:block;font-size:17px;margin-bottom:2px}.cprac .pcx{width:calc(100% - 36px);margin:6px 18px calc(14px + env(safe-area-inset-bottom));flex:none}.ctip{padding:14px 16px;border-radius:18px;background:rgba(124,92,255,.16);border:1px solid var(--line);font-size:15px;line-height:1.5;margin:6px 0 14px}
 .thc{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:18px;background:var(--s2);border:1px solid var(--line);margin-bottom:10px;text-align:left}
 .thc.on{border-color:var(--ac)}.thc i{width:54px;height:54px;border-radius:14px;flex:none;display:block}
 .thc b{display:block;font-size:17px;font-weight:600}.thc small{color:var(--mu);font-size:14px}
@@ -641,6 +642,7 @@ async function startSetup(){
 }
 async function openSession(s){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}S=s;fails=0;lockUntil=0;saveLock();folder=null;sect=null;sq2='';await loadItems();setView('vault');if(!s.dz)setTimeout(showIntruders,450)}
 let calcOpen=false;
+const getCalcCode=()=>{try{return localStorage.getItem('av_calc')||''}catch(e){return ''}};
 const getTheme=()=>{try{return localStorage.getItem('av_theme')||'base'}catch(e){return 'base'}};
 const isPro=()=>{try{return localStorage.getItem('av_pro')==='1'}catch(e){return false}};
 function lockScreen(){
@@ -1062,20 +1064,22 @@ function plusScreen(){
 }
 
 /* ---------- apariencias ---------- */
-function calcLock(){
+function calcLock(host,onOpen,codeOv){
+ host=host||app;const code=codeOv||getCalcCode();let opened=false;
+ const open=()=>{if(opened)return;opened=true;vib(20);if(onOpen){onOpen();return}calcOpen=true;render()};
  let ex='',res='0',fresh=false;
  const keys=['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='];
- app.innerHTML=`<div class="calc"><div class="dsp"><small id="cx"></small><b id="cr">0</b></div><div class="cg">${keys.map(k=>`<button class="cb ${'C±%'.includes(k)?'fn':'÷×−+'.includes(k)?'op':k==='='?'eq':''} ${k==='0'?'z':''}" data-k="${k}">${k}</button>`).join('')}</div></div>`;
- const out=()=>{$('#cx').textContent=ex;$('#cr').textContent=res};
+ host.innerHTML=`<div class="calc"><div class="dsp"><small id="cx"></small><b id="cr">0</b></div><div class="cg">${keys.map(k=>`<button class="cb ${'C±%'.includes(k)?'fn':'÷×−+'.includes(k)?'op':k==='='?'eq':''} ${k==='0'?'z':''}" data-k="${k}">${k}</button>`).join('')}</div></div>`;
+ const out=()=>{$('#cx',host).textContent=ex;$('#cr',host).textContent=res};
  const calc=()=>{const e=ex.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');if(!/^[0-9+\-*/.() ]+$/.test(e))return null;try{const v=Function('"use strict";return ('+e+')')();return isFinite(v)?String(+v.toFixed(8)):'Error'}catch(x){return null}};
  let tm=null;
- app.querySelectorAll('.cb').forEach(b=>{
+ host.querySelectorAll('.cb').forEach(b=>{
   const k=b.dataset.k;
-  b.addEventListener('pointerdown',()=>{if(k==='=')tm=setTimeout(()=>{tm=null;vib(20);calcOpen=true;render()},700)});
+  b.addEventListener('pointerdown',()=>{if(k==='=')tm=setTimeout(()=>{tm=null;open()},700)});
   const cancel=()=>{if(tm){clearTimeout(tm);tm=null;return true}return false};
   b.addEventListener('pointerleave',cancel);
   b.addEventListener('click',()=>{
-   if(k==='='){if(tm===null&&calcOpen)return;cancel();const v=calc();if(v!==null){res=v;ex='';fresh=true}out();return}
+   if(k==='='){if(opened)return;cancel();if(code&&ex===code){open();return}const v=calc();if(v!==null){res=v;ex='';fresh=true}out();return}
    if(k==='C'){ex='';res='0';out();return}
    if(k==='±'){if(res!=='0'&&res!=='Error'){res=res[0]==='-'?res.slice(1):'-'+res;ex=res}out();return}
    if(fresh&&/[0-9.]/.test(k)){ex='';res='0'}
@@ -1084,13 +1088,32 @@ function calcLock(){
   });
  });
 }
-const THEMES=[['base','Clásica','El diseño actual del candado',false,'linear-gradient(145deg,#7C5CFF,#4C8DFF)'],['aurora','Aurora','Luces suaves y panel de cristal',true,'radial-gradient(circle at 30% 30%,#7C5CFF,#0A0C16 70%)'],['calc','Calculadora','Parece una calculadora; mantén = para abrir',true,'#5F5E5A']];
+const THEMES=[['base','Clásica','El diseño actual del candado',false,'linear-gradient(145deg,#7C5CFF,#4C8DFF)'],['aurora','Aurora','Luces suaves y panel de cristal',true,'radial-gradient(circle at 30% 30%,#7C5CFF,#0A0C16 70%)'],['calc','Calculadora','Parece una calculadora; escribe tu clave y pulsa =',true,'#5F5E5A']];
+function calcSetup(){
+ const o=sheet(`<h2>Calculadora</h2><p class="mu" style="font-size:15px;margin:6px 0 12px">Tu bóveda se esconde detrás de una calculadora que sí funciona.</p>
+ <div class="ctip"><b>Cómo se abre</b><br>1. Escribe tu <b>clave numérica</b> y pulsa <b>=</b>.<br>2. Si la olvidas: mantén pulsado <b>=</b> durante 1 segundo.</div>
+ <input class="inp" id="ccode" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="Tu clave (de 4 a 8 números)" value="${esc(getCalcCode())}">
+ <div class="sp"></div><button class="btn pri" id="cgo">Probar ahora</button><div class="sp"></div><button class="btn sec" id="cno">Cancelar</button>`);
+ $('#cno',o).onclick=()=>o.remove();
+ $('#cgo',o).onclick=()=>{
+  const code=$('#ccode',o).value.trim();
+  if(!/^[0-9]{4,8}$/.test(code)){toast('Usa de 4 a 8 números',2800);return}
+  o.remove();
+  const pr=overlay('<div class="tip"><strong>Pruébala ahora</strong>Escribe tu clave y pulsa <b>=</b>. Se aplica cuando funcione.</div><div id="chost" style="flex:1;min-height:0;display:flex;flex-direction:column"></div><button class="btn sec pcx" id="pcn">Cancelar</button>','cprac');
+  $('#pcn',pr).onclick=()=>pr.remove();
+  calcLock($('#chost',pr),()=>{
+   try{localStorage.setItem('av_calc',code);localStorage.setItem('av_theme','calc')}catch(e){}
+   pr.remove();toast('Listo. Tu clave es '+code+'. Bloquea para verla.',4800);
+  },code);
+ };
+}
 function themePicker(){
  const cur=getTheme();
  const o=sheet(`<h2>Apariencia</h2><p class="mu" style="font-size:15px;margin:6px 0 16px">Así se ve la pantalla al abrir la app.</p>${THEMES.map(t=>`<button class="thc ${cur===t[0]?'on':''}" data-t="${t[0]}"><i style="background:${t[4]}"></i><span style="flex:1"><b>${t[1]}</b><small>${t[2]}</small></span>${t[3]&&!isPro()?'<span class="tag">Pro</span>':cur===t[0]?'<span class="tag">En uso</span>':''}</button>`).join('')}`);
  o.querySelectorAll('.thc').forEach(b=>b.onclick=async()=>{
   const t=THEMES.find(x=>x[0]===b.dataset.t);
   if(t[3]&&!isPro()){o.remove();plusScreen();return}
+  if(t[0]==='calc'){o.remove();calcSetup();return}
   try{localStorage.setItem('av_theme',t[0])}catch(e){}
   o.remove();toast('Apariencia: '+t[1]+'. Bloquea para verla.',3200);
  });
