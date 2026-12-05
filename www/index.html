@@ -354,13 +354,50 @@ const WORDS=[...new Set(('abeja aceite agua aire alba algodon almendra alto amig
 let idb=null;const mem={vaults:new Map(),items:new Map(),blobs:new Map()};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('aryvault',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('vaults',{keyPath:'id'});d.createObjectStore('items',{keyPath:'id'}).createIndex('vid','vid');d.createObjectStore('blobs',{keyPath:'id'})};r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res();r.onblocked=()=>res()}catch(e){res()}})}
 function tx(st,mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(st,mode),s=t.objectStore(st),r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const rawPut=async(st,v)=>{if(!idb){mem[st].set(v.id,v);return}return tx(st,'readwrite',s=>s.put(v))};
 const DB={
  async all(st){return idb?tx(st,'readonly',s=>s.getAll()):[...mem[st].values()]},
+ async keys(st){return idb?tx(st,'readonly',s=>s.getAllKeys()):[...mem[st].keys()]},
  async get(st,id){return idb?tx(st,'readonly',s=>s.get(id)):mem[st].get(id)},
- async put(st,v){if(!idb){mem[st].set(v.id,v);return}return tx(st,'readwrite',s=>s.put(v))},
- async del(st,id){if(!idb){mem[st].delete(id);return}return tx(st,'readwrite',s=>s.delete(id))},
+ async put(st,v){const r=await rawPut(st,v);if(NV)mirror(()=>mirPut(st,v));return r},
+ async del(st,id){let r;if(!idb){mem[st].delete(id)}else r=await tx(st,'readwrite',s=>s.delete(id));if(NV)mirror(()=>mirDel(st,id));return r},
  async items(vid){const a=await this.all('items');return a.filter(x=>x.vid===vid)}
 };
+
+/* ---------- nativo (iOS): copia en disco y biometría ---------- */
+let NV=null,nativeBio=false,mq=Promise.resolve();
+const mirror=f=>{mq=mq.then(f).catch(()=>{})};
+const toB64=u=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(new Blob([u]))});
+const fromB64=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function ser(v){
+ if(v instanceof ArrayBuffer)return{$ab:await toB64(new Uint8Array(v))};
+ if(ArrayBuffer.isView(v))return{$u8:await toB64(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))};
+ if(Array.isArray(v)){const o=[];for(const x of v)o.push(await ser(x));return o}
+ if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v))o[k]=await ser(v[k]);return o}
+ return v}
+function de(v){
+ if(Array.isArray(v))return v.map(de);
+ if(v&&typeof v==='object'){if('$ab' in v)return fromB64(v.$ab).buffer;if('$u8' in v)return fromB64(v.$u8);const o={};for(const k of Object.keys(v))o[k]=de(v[k]);return o}
+ return v}
+const mPath=(st,id)=>'av/'+st+'/'+id+'.json';
+async function mirPut(st,v){try{const o=JSON.stringify(await ser(v));if(o.length>95e6)return;await NV.Filesystem.writeFile({path:mPath(st,v.id),data:o,directory:NV.Directory.Data,encoding:NV.Encoding.UTF8,recursive:true})}catch(e){}}
+async function mirDel(st,id){try{await NV.Filesystem.deleteFile({path:mPath(st,id),directory:NV.Directory.Data})}catch(e){}}
+async function nativeSync(){
+ for(const st of ['vaults','items','blobs']){
+  let names=[];try{names=(await NV.Filesystem.readdir({path:'av/'+st,directory:NV.Directory.Data})).files.map(f=>(f.name||f)+'')}catch(e){}
+  const have=new Set(names.filter(n=>n.endsWith('.json')).map(n=>n.slice(0,-5)));
+  const ids=new Set((await DB.keys(st)).map(String));
+  for(const id of have){if(ids.has(id))continue;
+   try{const r=await NV.Filesystem.readFile({path:mPath(st,id),directory:NV.Directory.Data,encoding:NV.Encoding.UTF8});await rawPut(st,de(JSON.parse(r.data)))}catch(e){}}
+  for(const id of ids){if(have.has(id))continue;const v=await DB.get(st,id);if(v)mirror(()=>mirPut(st,v))}
+ }}
+const loadScript=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s)});
+async function nativeInit(){
+ if(!isNative())return;
+ try{if(!await loadScript('native.js')||!window.__AVN)return;NV=window.__AVN}catch(e){return}
+ try{const r=await NV.BiometricAuth.checkBiometry();nativeBio=!!r.isAvailable}catch(e){}
+ try{await nativeSync()}catch(e){}
+}
 
 /* ---------- cifrado ---------- */
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
@@ -400,10 +437,17 @@ async function renameVault(s,name){const nm=await sealJSON(s.key,{name,dz:s.dz||
 
 /* ---------- biometría (WebAuthn + PRF) ---------- */
 const isNative=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
-const bioOK=()=>!isNative()&&!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
+const bioOK=()=>isNative()?nativeBio:!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
+const fromB64u=t=>fromB64(t.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((t.length+3)%4));
 const b64u=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function bioKey(out){const m=await crypto.subtle.importKey('raw',out,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:enc.encode('aryvault-bio')},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function bioEnable(){
+ if(isNative()){
+  try{await NV.BiometricAuth.authenticate({reason:'Activar Face ID en AryVault',cancelTitle:'Cancelar'});
+   const bs=rnd(32);await NV.SecureStorage.set('bio_'+S.vault.id,b64u(bs));
+   const k=await bioKey(bs),w=await seal(k,S.raw);S.vault.bio={nat:1,iv:w.iv,ct:w.ct,ts:Date.now()};await DB.put('vaults',S.vault);return true
+  }catch(e){toast('No se pudo activar Face ID',3600);return false}
+ }
  try{const salt=rnd(32);
   const cred=await navigator.credentials.create({publicKey:{rp:{name:'AryVault'},user:{id:rnd(16),name:'aryvault',displayName:'AryVault'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},extensions:{prf:{}}}});
   const cid=new Uint8Array(cred.rawId);
@@ -414,8 +458,15 @@ async function bioEnable(){
   S.vault.bio={cid,salt,iv:w.iv,ct:w.ct};await DB.put('vaults',S.vault);return true;
  }catch(e){toast('No se pudo activar la biometría',3600);return false}
 }
-async function bioDisable(){delete S.vault.bio;await DB.put('vaults',S.vault)}
+async function bioDisable(){if(S.vault.bio&&S.vault.bio.nat&&NV){try{await NV.SecureStorage.remove('bio_'+S.vault.id)}catch(e){}}delete S.vault.bio;await DB.put('vaults',S.vault)}
 async function bioUnlock(){
+ if(isNative()){
+  const nv=(await DB.all('vaults')).filter(v=>v.bio&&v.bio.nat).sort((a,b)=>(b.bio.ts||0)-(a.bio.ts||0));if(!nv.length||!NV)return null;
+  try{await NV.BiometricAuth.authenticate({reason:'Abrir tu bóveda',cancelTitle:'Usar patrón'});
+   for(const v of nv){const t=await NV.SecureStorage.get('bio_'+v.id);if(!t)continue;
+    const k=await bioKey(fromB64u(String(t))),raw=await unseal(k,v.bio.iv,v.bio.ct),master=await importMaster(raw),n=await openJSON(master,v.niv,v.nct);
+    return{vault:v,key:master,raw,name:n.name,dz:n.dz||0}}
+  }catch(e){}return null}
  const vs=(await DB.all('vaults')).filter(v=>v.bio);if(!vs.length)return null;
  try{const ebc={};vs.forEach(v=>{ebc[b64u(v.bio.cid)]={first:v.bio.salt}});
   const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:vs.map(v=>({type:'public-key',id:v.bio.cid})),userVerification:'required',extensions:{prf:{evalByCredential:ebc}}}});
@@ -1442,7 +1493,7 @@ function introSound(){
   spEl.classList.remove('hold');const tp=spEl.querySelector('.tap');if(tp)tp.remove()}
  else snd.play();
  const t1=Date.now();
- await openDB();const vs=await DB.all('vaults');
+ await openDB();await nativeInit();const vs=await DB.all('vaults');
  await new Promise(r=>setTimeout(r,Math.max(0,2500-(Date.now()-t1))));
  const sp=$('#sp');if(sp){sp.classList.add('out');await new Promise(r=>setTimeout(r,380))}
  setView(vs.length?'lock':'welcome');

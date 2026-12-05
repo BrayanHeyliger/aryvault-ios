@@ -12,7 +12,10 @@ workflows:
       node: 20
     scripts:
       - name: Instalar dependencias
-        script: npm install
+        script: |
+          npm install
+          npm run build:native
+          ls -la www/native.js
       - name: Crear proyecto iOS
         script: |
           npx cap add ios
