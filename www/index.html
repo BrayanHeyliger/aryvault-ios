@@ -663,7 +663,7 @@ function lockScreen(){
   if(p.split('-').length<4){ls.textContent='Une al menos 4 puntos';c.error();return}
   lm.textContent='Abriendo…';const s=await tryUnlock(p);
   if(s){c.good();setTimeout(async()=>{if(s.dz===2)await wipeOthers(s.vault.id);openSession(s)},250)}
-  else{fails++;if(fails%2===0)captureIntruder();lm.textContent='Patrón incorrecto';ls.textContent=fails>=5?'Demasiados intentos. Espera un momento':'Intento '+fails;if(fails>=5){lockUntil=Date.now()+Math.min(600000,30000*Math.pow(2,Math.floor((fails-5)/5)));}saveLock();c.error();setTimeout(()=>{lm.textContent='Dibuja tu patrón'},1500)}
+  else{fails++;captureIntruder();lm.textContent='Patrón incorrecto';ls.textContent=fails>=5?'Demasiados intentos. Espera un momento':'Intento '+fails;if(fails>=5){lockUntil=Date.now()+Math.min(600000,30000*Math.pow(2,Math.floor((fails-5)/5)));}saveLock();c.error();setTimeout(()=>{lm.textContent='Dibuja tu patrón'},1500)}
  });
  $('#fg').onclick=recoverFlow;
  bioBtn();
@@ -721,7 +721,8 @@ const SV=(p,w)=>`<svg width="${w||20}" height="${w||20}" viewBox="0 0 24 24" fil
 const P={search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',share:'<path d="M12 4v10M8 8l4-4 4 4M5 14v5h14v-5"/>',lines:'<path d="M5 6h14M5 12h14M5 18h9"/>',chk:'<path d="M5 6l2 2 3-3M12 7h7M5 13l2 2 3-3M12 14h7"/>',tbl:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 11h18M10 5v14"/>',cam:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',pen:'<path d="M4 20l5-1 10-10-4-4L5 15zM14 6l4 4"/>',scan:'<path d="M5 20h14M7 4h8l3 3v13M7 4v16"/>',mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',note:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',img:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',warn:'<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',star:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',ul:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',dash:'<path d="M10 6h10M10 12h10M10 18h10M3 12h4"/>',ol:'<path d="M10 6h10M10 12h10M10 18h10M3 5h2v4M3 14h3l-3 4h3"/>',cl:'<path d="M5 6l2 2 3-3M12 7h8M5 13l2 2 3-3M12 14h8"/>',q:'<path d="M4 6v12M9 8h11M9 12h11M9 16h7"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',hr:'<path d="M5 12h14"/>',al:'<path d="M4 7h16M4 12h10M4 17h16"/>',undo:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/>'};
 let sect=null,mf='all',sq2='',nsr=false,noteCache=new Map();
 const isMed=it=>it.kind==='file'&&!!it.mime&&(it.mime.startsWith('image/')||it.mime.startsWith('video/'))&&!/^Escaneo /.test(it.name);
-const isDoc=it=>it.kind==='file'&&!isNote(it)&&!isMed(it);
+const isVoice=it=>it.kind==='file'&&!!it.mime&&it.mime.startsWith('audio/');
+const isDoc=it=>it.kind==='file'&&!isNote(it)&&!isMed(it)&&!isVoice(it);
 const isPw=it=>isNote(it)&&!!it.pw;
 const nName=it=>it.name.replace(/\.(txt|html)$/,'');
 const stamp=()=>{const d=new Date();return d.toLocaleDateString('es',{day:'numeric',month:'short'}).replace('.','')+' '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hour12:false})};
@@ -785,7 +786,7 @@ function vaultScreen(){
  return lobbyScreen();
 }
 function lobbyScreen(){
- const nf=items.filter(x=>x.kind==='file').length,media=items.filter(isMed),docs=items.filter(isDoc),notes=items.filter(x=>isNote(x)&&!x.pw),pws=items.filter(isPw),fols=items.filter(x=>x.kind==='folder');
+ const nf=items.filter(x=>x.kind==='file').length,media=items.filter(isMed),docs=items.filter(isDoc),notes=items.filter(x=>isNote(x)&&!x.pw),pws=items.filter(isPw),voices=items.filter(isVoice),fols=items.filter(x=>x.kind==='folder');
  const sc=secScore(),R=35,C=2*Math.PI*R,bk=needBackup(nf),last=lsGet('av_bk',0);
  const soon=docs.filter(x=>{const d=dleft(x);return d!==null&&d<=30}).length;
  const rec=media.slice().sort((a,b)=>b.ts-a.ts).slice(0,5);
@@ -801,9 +802,9 @@ function lobbyScreen(){
  <div class="qa"><button id="q1"><span class="ico2">${SV(P.cam)}</span>Foto</button><button id="q2"><span class="ico2">${SV(P.scan)}</span>Escanear</button><button id="q3"><span class="ico2">${SV(P.note)}</span>Nota</button><button id="q4"><span class="ico2">${SV(P.mic)}</span>Voz</button></div>
  ${rec.length?`<p class="lbl" style="margin-top:12px">Recientes</p><div class="rec">${rec.map(x=>`<button data-r="${x.id}"><img data-t="${x.id}" alt=""></button>`).join('')}</div>`:''}
  <p class="lbl" style="margin-top:12px">Categorías</p>
- <div class="lst">${cat('media',P.img,'Fotos y videos',nTxt(media.length,'elemento','elementos'))}${cat('docs',P.doc,'Documentos',nTxt(docs.length,'elemento','elementos')+(soon?' · '+soon+(soon===1?' vence pronto':' vencen pronto'):''))}${cat('pw','<rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>','Contraseñas',nTxt(pws.length,'elemento','elementos'))}${cat('notes',P.note,'Notas',nTxt(notes.length,'nota','notas'))}${fols.length?cat('folders','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>','Carpetas',nTxt(fols.length,'carpeta','carpetas')):''}</div></div>
+ <div class="lst">${cat('media',P.img,'Fotos y videos',nTxt(media.length,'elemento','elementos'))}${cat('docs',P.doc,'Documentos',nTxt(docs.length,'elemento','elementos')+(soon?' · '+soon+(soon===1?' vence pronto':' vencen pronto'):''))}${cat('pw','<rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>','Contraseñas',nTxt(pws.length,'elemento','elementos'))}${cat('notes',P.note,'Notas',nTxt(notes.length,'nota','notas'))}${cat('voice',P.mic,'Notas de voz',nTxt(voices.length,'nota','notas'))}${S.vault.ipub&&!S.dz?cat('intruders',P.cam,'Intrusos','<span id="ixn">Fotos de quien falló tu patrón</span>'):''}${fols.length?cat('folders','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>','Carpetas',nTxt(fols.length,'carpeta','carpetas')):''}</div></div>
  <button class="fab" id="fb" aria-label="Agregar">${I.plus}</button>`;
- fillThumbs(app);
+ fillThumbs(app);ixCount();
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sect=b.dataset.s;sq2='';mf='all';nsr=false;folder=null;q='';render()});
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openViewer(items.find(x=>x.id===b.dataset.r),rec));
  app.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{settings();const t=$('#'+b.dataset.fix);if(t)t.click()});
@@ -834,31 +835,39 @@ async function recVoice(){
  const stop=()=>{clearInterval(tk);try{mr.state!=='inactive'&&mr.stop()}catch(e){}st.getTracks().forEach(t=>t.stop())};
  $('#vc',o).onclick=()=>{mr.onstop=null;stop();o.remove()};
  $('#vs',o).onclick=()=>{mr.onstop=async()=>{o.remove();const mt=(mr.mimeType||'audio/webm').split(';')[0],ext=/mp4/.test(mt)?'m4a':/ogg/.test(mt)?'ogg':'webm';
-  try{await addBlob(new Blob(ch,{type:mt}),'Voz '+stamp()+'.'+ext,mt,null);toast('Nota de voz cifrada y guardada');render()}catch(e){toast('No se pudo guardar')}};stop()};
+  try{await addBlob(new Blob(ch,{type:mt}),'Voz '+stamp()+'.'+ext,mt,null,{dur:Math.max(1,Math.round((Date.now()-t0)/1e3))});toast('Nota de voz guardada. La ves en Notas de voz.',3200);render()}catch(e){toast('No se pudo guardar')}};stop()};
  mr.start();
 }
 function secHead(title,count,chips){
  return `<div class="sh2"><button class="bk2" id="bk" aria-label="Atrás">${I.chevl}</button><h2>${title}</h2><span class="n">${count}</span></div>
  <div class="sq2">${SV(P.search,18)}<input id="sq" type="search" placeholder="Buscar en la bóveda" value="${esc(sq2)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>${chips||''}`}
 function sectScreen(){
- const nf={media:items.filter(isMed).length,docs:items.filter(isDoc).length,pw:items.filter(isPw).length,notes:items.filter(x=>isNote(x)&&!x.pw).length};
+ const nf={media:items.filter(isMed).length,docs:items.filter(isDoc).length,pw:items.filter(isPw).length,voice:items.filter(isVoice).length,notes:items.filter(x=>isNote(x)&&!x.pw).length};
  let head;
  if(sect==='media')head=secHead('Fotos y videos',nf.media,`<div class="chips" id="chp">${[['all','Todo'],['img','Fotos'],['vid','Videos']].map(c=>`<button data-c="${c[0]}" class="${mf===c[0]?'on':''}">${c[1]}</button>`).join('')}</div>`);
  else if(sect==='docs')head=secHead('Documentos',nf.docs);
  else if(sect==='pw')head=secHead('Contraseñas',nf.pw);
+ else if(sect==='intruders')head=`<div class="sh2"><button class="bk2" id="bk" aria-label="Atrás">${I.chevl}</button><h2>Intrusos</h2><span class="n" id="ixn2"></span></div><p class="mu" style="font-size:14px;text-align:left;margin:10px 2px 0;line-height:1.45">Fotos de quien falló tu patrón. Se guardan cifradas hasta que las borres.</p>`;
+ else if(sect==='voice')head=secHead('Notas de voz',nf.voice).replace('Buscar en la bóveda','Buscar notas de voz');
  else if(sect==='search')head=`<div class="sh2"><button class="bk2" id="bk" aria-label="Atrás">${I.chevl}</button><h2>Buscar</h2></div><div class="sq2">${SV(P.search,18)}<input id="sq" type="search" placeholder="Buscar en la bóveda" value="${esc(sq2)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" autofocus></div>`;
  else head=`<div class="sh2"><button class="bkp" id="bk">${I.chevl}Atrás</button><span style="flex:1"></span><button class="bk2" id="nsb" aria-label="Buscar">${SV(P.search,19)}</button></div><h1 class="ntt">Notas</h1><p class="mu" style="font-size:14px;text-align:left;margin:2px 0 4px">${nTxt(nf.notes,'nota','notas')} · cifradas</p>${nsr||sq2?`<div class="sq2">${SV(P.search,18)}<input id="sq" type="search" placeholder="Buscar en la bóveda" value="${esc(sq2)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>`:''}`;
- app.innerHTML=`<div class="scr" style="padding-bottom:120px">${head}<div id="sb" style="margin-top:${sect==='notes'?10:14}px"></div></div>${sect==='search'?'':`<button class="fab" id="fb" aria-label="Agregar">${sect==='notes'||sect==='pw'?SV(P.note,26).replace('currentColor','#fff'):I.plus}</button>`}`;
+ app.innerHTML=`<div class="scr" style="padding-bottom:120px">${head}<div id="sb" style="margin-top:${sect==='notes'?10:14}px"></div></div>${sect==='search'||sect==='intruders'?'':`<button class="fab" id="fb" aria-label="Agregar">${sect==='notes'||sect==='pw'?SV(P.note,26).replace('currentColor','#fff'):sect==='voice'?SV(P.mic,26).replace('currentColor','#fff'):I.plus}</button>`}`;
  $('#bk').onclick=()=>{sect=null;sq2='';render()};
  const sq=$('#sq');if(sq)sq.oninput=()=>{sq2=sq.value;paintSect()};
  const nsb=$('#nsb');if(nsb)nsb.onclick=()=>{nsr=!nsr;render();if(nsr)setTimeout(()=>{const s=$('#sq');s&&s.focus()},100)};
  app.querySelectorAll('#chp [data-c]').forEach(b=>b.onclick=()=>{mf=b.dataset.c;render()});
- const fb2=$('#fb');if(fb2)fb2.onclick=async()=>{if(sect==='notes'||sect==='pw'){await noteEditor(null,{pw:sect==='pw'});render()}else addMenu()};
+ const fb2=$('#fb');if(fb2)fb2.onclick=async()=>{if(sect==='voice'){recVoice();return}if(sect==='notes'||sect==='pw'){await noteEditor(null,{pw:sect==='pw'});render()}else addMenu()};
  paintSect();
 }
 let psTok=0;
 async function paintSect(){
  const host=$('#sb');if(!host)return;const tok=++psTok,term=sq2.trim().toLowerCase();
+ if(sect==='intruders')return paintIntruders(host,tok);
+ if(sect==='voice'){
+  const dm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+  const all=items.filter(isVoice).sort((a,b)=>b.ts-a.ts),list=term?all.filter(x=>nName(x).toLowerCase().includes(term)):all;
+  host.innerHTML=list.length?list.map(x=>`<button class="rw" data-o="${x.id}"><span class="ico3">${SV(P.mic)}</span><span><b>${esc(nName(x).replace(/\.(m4a|mp4|webm|ogg|wav|mp3)$/i,''))}</b><small>${x.dur?dm(x.dur)+' · ':''}${rlab(x.ts)} · ${fmt(x.size||0)}</small></span></button>`).join(''):(term?`<div class="empty2">${SV(P.search,40)}<h2>Sin resultados</h2><p>Ninguna nota de voz coincide con «${esc(sq2.trim())}».</p></div>`:`<div class="empty2">${SV(P.mic,40)}<h2>Aún no hay notas de voz</h2><p>Toca el micrófono para grabar. Se cifran antes de guardarse.</p></div>`);
+  host.querySelectorAll('[data-o]').forEach(b=>{const it=items.find(x=>x.id===b.dataset.o);b.onclick=()=>openViewer(it,list);hold(b,()=>itemMenu(it))});return}
  if(term)return paintSearch(host,term,tok);
  if(sect==='search'){host.innerHTML=`<div class="empty2">${SV(P.search,40)}<h2>Busca en todo</h2><p>Fotos, documentos, notas y contraseñas. Escribe un nombre o una palabra.</p></div>`;return}
  const open=(it,list)=>isNote(it)?noteEditor(it).then(render):openViewer(it,list);
@@ -893,8 +902,8 @@ async function paintSearch(host,term,tok){
   if(isNote(it)){const inf=await noteInfo(it);if(tok!==psTok)return;const i=inf.text.toLowerCase().indexOf(term);if(i>-1){hit=true;sn=(i>20?'…':'')+inf.text.slice(Math.max(0,i-20),i+60)}}
   if(hit)out.push({it,sn})}
  if(tok!==psTok)return;
- const lab=it=>isNote(it)?(it.pw?'Contraseñas':'Notas'):isMed(it)?'Fotos y videos':'Documentos';
- host.innerHTML=out.length?out.map(({it,sn})=>`<button class="rw" data-o="${it.id}">${it.rec.tct?`<img data-t="${it.id}" alt="">`:`<span class="ico3">${SV(isNote(it)?P.note:P.doc)}</span>`}<span><b>${esc(nName(it))}</b><small>${lab(it)}${sn?' · '+esc(sn):''}</small></span></button>`).join(''):`<div class="empty2">${SV(P.search,40)}<h2>Sin resultados</h2><p>Nada coincide con «${esc(sq2.trim())}».</p></div>`;
+ const lab=it=>isNote(it)?(it.pw?'Contraseñas':'Notas'):isMed(it)?'Fotos y videos':isVoice(it)?'Notas de voz':'Documentos';
+ host.innerHTML=out.length?out.map(({it,sn})=>`<button class="rw" data-o="${it.id}">${it.rec.tct?`<img data-t="${it.id}" alt="">`:`<span class="ico3">${SV(isNote(it)?P.note:isVoice(it)?P.mic:P.doc)}</span>`}<span><b>${esc(nName(it))}</b><small>${lab(it)}${sn?' · '+esc(sn):''}</small></span></button>`).join(''):`<div class="empty2">${SV(P.search,40)}<h2>Sin resultados</h2><p>Nada coincide con «${esc(sq2.trim())}».</p></div>`;
  host.querySelectorAll('[data-o]').forEach(b=>{const it=items.find(x=>x.id===b.dataset.o);b.onclick=()=>isNote(it)?noteEditor(it).then(render):openViewer(it,out.map(o=>o.it).filter(x=>x.kind==='file'&&!isNote(x)));hold(b,()=>itemMenu(it))});
  fillThumbs(host);
 }
@@ -1284,7 +1293,9 @@ async function toggleIntruder(){
  const pub=await crypto.subtle.exportKey('jwk',kp.publicKey),prv=await crypto.subtle.exportKey('jwk',kp.privateKey),w=await sealJSON(S.key,prv);
  Object.assign(S.vault,{ipub:pub,iiv:w.iv,ict:w.ct});await DB.put('vaults',S.vault);toast('Foto del intruso activada');
 }
+let ixBusy=false;
 async function captureIntruder(){
+ if(ixBusy)return;ixBusy=true;
  try{
   const vs=(await DB.all('vaults')).filter(v=>v.ipub);if(!vs.length||!navigator.mediaDevices)return;
   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}),v=document.createElement('video');
@@ -1297,19 +1308,46 @@ async function captureIntruder(){
    const k2=await crypto.subtle.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']),d=await seal(k2,bytes);
    await DB.put('blobs',{id:'ix_'+vt.id+'_'+uid(),vid:vt.id,ep:await crypto.subtle.exportKey('jwk',eph.publicKey),iv:d.iv,ct:d.ct,ts:Date.now()});
   }
- }catch(e){}
+ }catch(e){}finally{ixBusy=false}
 }
-async function showIntruders(){
- if(!S||!S.vault.ipub)return;
- const all=(await DB.all('blobs')).filter(b=>b.vid===S.vault.id&&String(b.id).startsWith('ix_')).sort((a,b)=>b.ts-a.ts);if(!all.length)return;
+async function loadIntruders(){
+ if(!S||!S.vault.ipub)return[];
+ const all=(await DB.all('blobs')).filter(b=>b.vid===S.vault.id&&String(b.id).startsWith('ix_')).sort((a,b)=>b.ts-a.ts);if(!all.length)return[];
  const EC={name:'ECDH',namedCurve:'P-256'};let prv;
- try{prv=await crypto.subtle.importKey('jwk',await openJSON(S.key,S.vault.iiv,S.vault.ict),EC,false,['deriveKey'])}catch(e){return}
+ try{prv=await crypto.subtle.importKey('jwk',await openJSON(S.key,S.vault.iiv,S.vault.ict),EC,false,['deriveKey'])}catch(e){return[]}
  const got=[];
  for(const b of all){try{const ep=await crypto.subtle.importKey('jwk',b.ep,EC,false,[]),k=await crypto.subtle.deriveKey({name:'ECDH',public:ep},prv,{name:'AES-GCM',length:256},false,['decrypt']);got.push({id:b.id,ts:b.ts,u:URL.createObjectURL(new Blob([await unseal(k,b.iv,b.ct)],{type:'image/jpeg'}))})}catch(e){}}
- if(!got.length)return;
- const o=sheet(`<h2>Intentos fallidos</h2><p class="mu" style="font-size:16px;margin-top:8px;line-height:1.5">Alguien falló el patrón mientras no estabas.</p><div class="ix">${got.map(g=>`<div><img src="${g.u}" alt=""><span>${new Date(g.ts).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')}</div><button class="btn dan" id="ixd">Borrar estas fotos</button><div class="sp"></div><button class="btn sec" id="ixc">Cerrar</button>`);
- const fin=()=>{got.forEach(g=>URL.revokeObjectURL(g.u));o.remove()};
- $('#ixc',o).onclick=fin;$('#ixd',o).onclick=async()=>{for(const g of got)await DB.del('blobs',g.id);fin();toast('Fotos borradas')};
+ return got;
+}
+const ixSeenKey=()=>'av_ixs_'+S.vault.id;
+const ixDate=ts=>new Date(ts).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const ixMark=()=>{try{localStorage.setItem(ixSeenKey(),String(Date.now()))}catch(e){}};
+async function ixCount(){if(!S||!S.vault.ipub)return;const n=(await DB.all('blobs')).filter(b=>b.vid===S.vault.id&&String(b.id).startsWith('ix_')).length,e=$('#ixn');if(e)e.textContent=n?nTxt(n,'foto guardada','fotos guardadas'):'Sin intentos fallidos'}
+async function showIntruders(){
+ const got=await loadIntruders();if(!got.length)return;
+ const seen=lsGet(ixSeenKey(),0),fresh=got.filter(g=>g.ts>seen),rv=()=>got.forEach(g=>URL.revokeObjectURL(g.u));
+ if(!fresh.length){rv();return}
+ const o=sheet(`<h2>Intentos fallidos</h2><p class="mu" style="font-size:16px;margin-top:8px;line-height:1.5">${fresh.length===1?'Alguien falló el patrón 1 vez':'Alguien falló el patrón '+fresh.length+' veces'} mientras no estabas.</p><div class="ix">${fresh.slice(0,6).map(g=>`<div><img src="${g.u}" alt=""><span>${ixDate(g.ts)}</span></div>`).join('')}</div><button class="btn pri" id="ixv">Ver carpeta de intrusos</button><div class="sp"></div><button class="btn sec" id="ixc">Cerrar</button>`);
+ const fin=()=>{ixMark();rv();o.remove()};
+ $('#ixc',o).onclick=fin;$('#ixv',o).onclick=()=>{fin();sect='intruders';sq2='';render()};
+}
+async function paintIntruders(host,tok){
+ host.innerHTML='<p class="mu" style="text-align:center;padding:30px 0;font-size:14px">Cargando…</p>';
+ const got=await loadIntruders();if(tok!==psTok){got.forEach(g=>URL.revokeObjectURL(g.u));return}
+ const nn=$('#ixn2');if(nn)nn.textContent=got.length;ixMark();
+ if(!got.length){host.innerHTML=`<div class="empty2">${SV(P.cam,40)}<h2>Sin intentos fallidos</h2><p>Cuando alguien falle tu patrón, su foto se guarda aquí, cifrada, hasta que la borres.</p></div>`;return}
+ host.innerHTML=`<div class="ix" style="margin-top:0">${got.map(g=>`<div data-x="${g.id}" style="cursor:pointer"><img src="${g.u}" alt=""><span>${ixDate(g.ts)}</span></div>`).join('')}</div><button class="btn dan" id="ixall">Borrar todas</button>`;
+ host.querySelectorAll('[data-x]').forEach(t=>t.onclick=()=>{
+  const g=got.find(x=>x.id===t.dataset.x);
+  const o=sheet(`<img src="${g.u}" alt="" style="width:100%;border-radius:18px;display:block;margin-top:6px"><p class="mu" style="font-size:15px;margin:10px 0 14px;text-align:center">${ixDate(g.ts)}</p><button class="btn dan" id="ixd1">Borrar esta foto</button><div class="sp"></div><button class="btn sec" id="ixc1">Cerrar</button>`);
+  $('#ixc1',o).onclick=()=>o.remove();
+  $('#ixd1',o).onclick=async()=>{await DB.del('blobs',g.id);o.remove();toast('Foto borrada');paintSect()};
+ });
+ $('#ixall',host).onclick=()=>{
+  const o=sheet(`<h2>¿Borrar todas?</h2><p class="mu" style="font-size:16px;margin:8px 0 16px;line-height:1.5">Se borrarán ${nTxt(got.length,'foto','fotos')} de intrusos. No se pueden recuperar.</p><button class="btn dan" id="ixy">Sí, borrar</button><div class="sp"></div><button class="btn sec" id="ixn0">Cancelar</button>`);
+  $('#ixn0',o).onclick=()=>o.remove();
+  $('#ixy',o).onclick=async()=>{for(const g of got)await DB.del('blobs',g.id);o.remove();toast('Fotos borradas');paintSect()};
+ };
 }
 
 /* ---------- respaldo ---------- */
