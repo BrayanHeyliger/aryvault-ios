@@ -393,7 +393,8 @@ async function renameVault(s,name){const nm=await sealJSON(s.key,{name,dz:s.dz||
 
 
 /* ---------- biometría (WebAuthn + PRF) ---------- */
-const bioOK=()=>!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
+const isNative=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
+const bioOK=()=>!isNative()&&!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
 const b64u=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function bioKey(out){const m=await crypto.subtle.importKey('raw',out,'HKDF',false,['deriveKey']);return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:enc.encode('aryvault-bio')},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function bioEnable(){
@@ -599,6 +600,8 @@ async function fileBlob(it){const b=await DB.get('blobs',it.id);return new Blob(
 async function saveOut(filename,data){
  try{const dl=window.claude&&await window.claude.use('downloads');
   if(dl){await dl.save({filename,data});return true}}catch(e){if(e&&e.code==='declined')return false;if(e&&e.code==='rejected_extension'){toast('Ese tipo de archivo no se puede exportar desde aquí');return false}}
+ try{const bl=data instanceof Blob?data:new Blob([data]),f=new File([bl],filename,{type:bl.type||'application/octet-stream'});
+  if(isNative()&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==='AbortError')return false}}}catch(e){}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();a.remove();return true}catch(e){toast('No se pudo exportar aquí');return false}
 }
 
