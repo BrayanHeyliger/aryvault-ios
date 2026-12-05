@@ -525,7 +525,7 @@ let lastAct=Date.now();
 setInterval(()=>{const m=getAL();if(m&&S&&!picking&&Date.now()-lastAct>m*60000)lockNow()},4000);
 /* ---------- recordatorio de respaldo ---------- */
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}};
-function needBackup(nf){if(nf<3)return false;const now=Date.now(),last=lsGet('av_bk',0),snz=lsGet('av_bkd',0);if(now<snz)return false;return !last||now-last>14*864e5}
+function needBackup(nf){if(nf<1)return false;const now=Date.now(),last=lsGet('av_bk',0),snz=lsGet('av_bkd',0);if(now<snz)return false;return !last||now-last>7*864e5}
 
 /* ---------- iconos ---------- */
 const I={
@@ -1092,7 +1092,7 @@ function settings(){
  <div class="gt">Seguridad</div><div class="grp"><button class="row" id="s2"><span class="ic">${I.grid}</span><span>Cambiar patrón</span></button><button class="row" id="s3"><span class="ic">${I.phrase}</span><span>Nuevo código de recuperación<small>El anterior dejará de funcionar</small></span></button><button class="row" id="s12"><span class="ic">${I.lock}</span><span>Autobloqueo<small>Se bloquea tras un rato sin usarla</small></span><span class="tag">${getAL()?getAL()+' min':'Nunca'}</span></button>${bioOK()&&!S.dz?`<button class="row" id="s13"><span class="ic">${I.shield}</span><span>Huella o Face ID<small>Abre tu bóveda sin dibujar el patrón</small></span><span class="sw${S.vault.bio?' on':''}"></span></button>`:''}${S.dz?'':`<button class="row" id="s8"><span class="ic">${I.shield}</span><span>Modo de coacción<small>Un segundo patrón abre una bóveda señuelo</small></span>${isPro()?'':'<span class="tag">Pro</span>'}</button>`}<button class="row" id="s9"><span class="ic">${I.cam}</span><span>Foto del intruso<small>Fotografía a quien falle el patrón</small></span>${isPro()||S.vault.ipub?`<span class="sw${S.vault.ipub?' on':''}"></span>`:'<span class="tag">Pro</span>'}</button></div>
  <div class="gt">Apariencia</div><div class="grp"><button class="row" id="s10"><span class="ic">${I.grid}</span><span>Apariencia<small>Cambia la pantalla de apertura</small></span><span class="tag">Pro</span></button><button class="row dis"><span class="ic">${I.key}</span><span>Icono disfrazado<small>Solo en la app nativa</small></span><span class="tag">App</span></button></div>
  <div class="gt">Bóvedas</div><div class="grp"><button class="row" id="s1"><span class="ic">${I.edit}</span><span>Renombrar bóveda</span></button><button class="row" id="s4"><span class="ic">${I.plus2}</span><span>Crear otra bóveda<small>Otro patrón abre otra bóveda</small></span></button></div>
- <div class="gt">Respaldo</div><div class="grp"><button class="row" id="s5"><span class="ic">${I.dl}</span><span>Exportar respaldo cifrado<small>Todas tus bóvedas, siguen cifradas</small></span></button><label class="row" style="cursor:pointer"><span class="ic">${I.up}</span><span>Importar respaldo<small>Une un respaldo a este dispositivo</small></span><input type="file" id="s6" accept=".json,application/json" hidden></label></div>
+ <div class="gt">Respaldo</div><div class="grp"><button class="row" id="s5"><span class="ic">${I.dl}</span><span>${isNative()?'Guardar respaldo en iCloud':'Exportar respaldo cifrado'}<small>${isNative()?'Un toque; sigue cifrado y a salvo':'Todas tus bóvedas, siguen cifradas'}</small></span></button><label class="row" style="cursor:pointer"><span class="ic">${I.up}</span><span>Importar respaldo<small>Une un respaldo a este dispositivo</small></span><input type="file" id="s6" accept=".json,application/json" hidden></label></div>
  <div class="gt">Ayuda</div><div class="grp"><button class="row" id="s14"><span class="ic">${I.star||I.play}</span><span>Novedades<small>Versión ${APP_V}</small></span></button><button class="row" id="s11"><span class="ic">${I.play}</span><span>Guía de uso<small>Cómo funciona AryVault, paso a paso</small></span></button></div>
  <div class="grp" style="margin-top:18px"><button class="row" id="s7" style="color:var(--er)"><span class="ic" style="color:var(--er)">${I.trash}</span><span>Eliminar esta bóveda</span></button></div>
  <p class="mu" style="font-size:14px;line-height:1.55;margin:16px 4px 6px">AES-256-GCM con clave derivada de tu patrón (PBKDF2, 200 000 vueltas). Todo ocurre en este dispositivo.</p></div>`,'full st');
@@ -1459,10 +1459,11 @@ async function paintIntruders(host,tok){
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function exportBackup(){
+ if(isNative()&&!lsGet('av_bktip',0)){if(!await confirmBox('Guárdalo en iCloud','En la hoja que se abre elige «Guardar en Archivos» y después iCloud Drive. Así tu respaldo queda a salvo aunque cambies de teléfono. Sigue cifrado.','Continuar'))return;try{localStorage.setItem('av_bktip','1')}catch(e){}}
  const vs=await DB.all('vaults'),its=await DB.all('items'),bl=await DB.all('blobs');
  const pack=o=>{const r={};for(const k in o){if(k==='bio')continue;const v=o[k];r[k]=v instanceof Uint8Array?{$b:b64(v)}:v}return r};
  const out={app:'aryvault',v:1,vaults:vs.map(pack),items:its.map(pack),blobs:bl.map(pack)};
- const ok=await saveOut('aryvault-respaldo.json',new Blob([JSON.stringify(out)],{type:'application/json'}));if(ok){try{localStorage.setItem('av_bk',Date.now())}catch(e){}toast('Respaldo listo (sigue cifrado)')}
+ const ok=await saveOut('aryvault-respaldo-'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(out)],{type:'application/json'}));if(ok){try{localStorage.setItem('av_bk',Date.now())}catch(e){}toast(isNative()?'Respaldo guardado. Revisa que quedó en iCloud Drive':'Respaldo listo (sigue cifrado)',3600)}
 }
 async function importBackup(f){
  if(!f)return;
