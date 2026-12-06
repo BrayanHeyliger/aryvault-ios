@@ -1632,9 +1632,9 @@ function introSound(){
 (async()=>{
  const t0=Date.now();
  app.innerHTML=`<div class="splash" id="sp"><div class="sg"></div><div class="lg"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="sh" d="M38 56V42a22 22 0 0 1 44 0v14" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><g class="bd"><rect x="26" y="54" width="68" height="48" rx="14" fill="#fff"/><circle class="kh" cx="60" cy="74" r="6" fill="#5B3FE0"/><rect class="kh" x="57.5" y="76" width="5" height="12" rx="2.5" fill="#5B3FE0"/></g></svg></div><div class="nm" aria-label="AryVault">${[...'AryVault'].map((c,i)=>`<span style="animation-delay:${(1.15+i*.06).toFixed(2)}s">${c}</span>`).join('')}</div><p class="tg">Tu bóveda privada</p></div>`;
- const snd=introSound();const hold=!snd.ready&&snd.probe;const spEl=document.getElementById('sp');
+ const snd=introSound();let tapped=false;try{tapped=localStorage.getItem('av_introtap')==='1'}catch(e){}const hold=!snd.ready&&snd.probe&&!tapped;const spEl=document.getElementById('sp');
  if(hold){spEl.classList.add('hold');spEl.insertAdjacentHTML('beforeend','<div class="tap"><div class="ar"><i></i><i></i><i></i></div><span>Toca para cerrar el candado</span></div>');
-  await new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;removeEventListener('click',f,true);removeEventListener('touchend',f,true);snd.play();r()};addEventListener('click',f,true);addEventListener('touchend',f,true)});
+  await new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;removeEventListener('click',f,true);removeEventListener('touchend',f,true);try{localStorage.setItem('av_introtap','1')}catch(e){}snd.play();r()};addEventListener('click',f,true);addEventListener('touchend',f,true)});
   spEl.classList.remove('hold');const tp=spEl.querySelector('.tap');if(tp)tp.remove()}
  else snd.play();
  const t1=Date.now();
