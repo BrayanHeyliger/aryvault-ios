@@ -10,18 +10,16 @@ H.classList.add('js');
   var m=$('meta[name=theme-color]');if(m)m.content=d==='dark'?'#0b0c16':'#f5f5f7'});
 })();
 
-/* ---------- arranque: anillo que carga ---------- */
+/* ---------- intro de la app (una vez por visita) ---------- */
 (function boot(){
-  var b=$('#boot');
-  if(!b){H.classList.add('ready');return}
-  var pg=$('.pg',b),lb=$('.lb b',b),t0=performance.now(),dur=reduce?200:1250;
-  function f(t){
-    var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
-    if(pg)pg.style.strokeDashoffset=377*(1-e);
-    if(lb)lb.textContent=Math.round(e*100)+'%';
-    if(k<1)requestAnimationFrame(f);else setTimeout(function(){H.classList.add('ready');setTimeout(function(){b.remove()},700)},150);
-  }
-  requestAnimationFrame(f);
+  var b=$('#intro'),seen=false;
+  try{seen=sessionStorage.getItem('av_intro')==='1'}catch(e){}
+  if(!b||seen||reduce){if(b)b.remove();H.classList.add('ready');return}
+  try{sessionStorage.setItem('av_intro','1')}catch(e){}
+  var done=false;
+  function end(){if(done)return;done=true;b.classList.add('out');H.classList.add('ready');setTimeout(function(){b.remove()},700)}
+  setTimeout(end,2700);
+  b.addEventListener('click',end);
 })();
 
 /* ---------- barra de progreso ---------- */
