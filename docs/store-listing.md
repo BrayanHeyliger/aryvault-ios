@@ -8,7 +8,7 @@
 - **Derechos de autor:** 2026 Brayan A. Heyliger
 - **URL de soporte:** https://brayanheyliger.github.io/aryvault-ios/
 - **URL de política de privacidad:** https://brayanheyliger.github.io/aryvault-ios/privacy.html
-- **Palabras clave (máx. 100, sin espacios):** bóveda,privada,fotos,ocultar,candado,contraseñas,notas,cifrado,secreto,patrón,seguridad,intruso,proteger
+- **Palabras clave (máx. 100, sin espacios):** bóveda,privada,fotos,ocultar,candado,contraseñas,notas,cifrado,secreto,patrón,seguridad,intruso
 
 ## Texto promocional (máx. 170)
 Guarda fotos, videos, documentos y contraseñas en una bóveda cifrada que solo se abre con tu patrón. Sin cuentas ni nube: todo se queda en tu iPhone.
