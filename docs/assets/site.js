@@ -5,6 +5,10 @@ var $=function(s,r){return (r||D).querySelector(s)},$$=function(s,r){return Arra
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
 H.classList.add('js');
+(function(){var b=$('.mode');if(!b)return;
+ b.addEventListener('click',function(){var d=H.dataset.theme==='dark'?'light':'dark';H.dataset.theme=d;try{localStorage.setItem('av',d)}catch(e){}
+  var m=$('meta[name=theme-color]');if(m)m.content=d==='dark'?'#0b0c16':'#f5f5f7'});
+})();
 
 /* ---------- arranque: anillo que carga ---------- */
 (function boot(){
