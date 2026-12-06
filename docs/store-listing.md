@@ -1,10 +1,17 @@
-# AryVault · textos para App Store Connect
+# AryVault · textos para App Store Connect (copiar y pegar)
 
-**Nombre:** AryVault: Bóveda privada
-**Subtítulo (30):** Fotos y notas bajo patrón
-**Categoría:** Utilidades (secundaria: Productividad)
-**Palabras clave (100):** bóveda,privada,fotos,ocultar,candado,contraseñas,notas,cifrado,secreto,patrón,seguridad
-**URL de privacidad:** (la de docs/privacy.html una vez publicada)
+## Información de la app
+- **Nombre (máx. 30):** AryVault: Bóveda privada
+- **Subtítulo (máx. 30):** Fotos y notas bajo patrón
+- **Categoría principal:** Utilidades · **Secundaria:** Productividad
+- **Clasificación por edades:** 4+ (sin contenido ofensivo ni acceso web libre)
+- **Derechos de autor:** 2026 Brayan A. Heyliger
+- **URL de soporte:** https://brayanheyliger.github.io/aryvault-ios/
+- **URL de política de privacidad:** https://brayanheyliger.github.io/aryvault-ios/privacy.html
+- **Palabras clave (máx. 100, sin espacios):** bóveda,privada,fotos,ocultar,candado,contraseñas,notas,cifrado,secreto,patrón,seguridad,intruso,proteger
+
+## Texto promocional (máx. 170)
+Guarda fotos, videos, documentos y contraseñas en una bóveda cifrada que solo se abre con tu patrón. Sin cuentas ni nube: todo se queda en tu iPhone.
 
 ## Descripción
 Guarda lo importante en una bóveda cifrada que solo se abre con tu patrón. Fotos, videos, documentos, contraseñas, notas y notas de voz, todo cifrado en tu iPhone con AES-256. Sin cuentas ni nube: tus datos nunca salen del dispositivo.
@@ -13,10 +20,32 @@ Guarda lo importante en una bóveda cifrada que solo se abre con tu patrón. Fot
 • Notas de voz con buscador
 • Contraseñas y notas cifradas
 • Foto del intruso: ve quién falló tu patrón, con fecha y hora
-• Varias bóvedas, cada una con su patrón
+• Varias bóvedas, cada una con su propio patrón
 • Respaldo cifrado que puedes exportar
 
-AryVault Pro: apariencias (calculadora y más), modo de coacción con bóveda señuelo, foto del intruso y Face ID.
+ARYVAULT PRO
+Archivos sin límite (gratis hasta 30), apariencias como la calculadora, modo de coacción con bóveda señuelo, bóvedas ilimitadas, Face ID y huella.
 
-## Capturas a subir (iPhone 6,9")
-1. Bóveda principal 2. Candado con el patrón 3. Fotos 4. Notas de voz 5. Carpeta Intrusos 6. Ajustes
+Planes: mensual, anual (con 7 días de prueba gratis) o pago único de por vida. Las suscripciones se renuevan automáticamente salvo que las canceles al menos 24 horas antes de que termine el periodo. Puedes gestionarlas o cancelarlas en los ajustes de tu Apple ID. El cargo se hace a tu cuenta de Apple al confirmar la compra.
+
+Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Política de privacidad: https://brayanheyliger.github.io/aryvault-ios/privacy.html
+
+## Novedades de esta versión
+Primera versión pública de AryVault: bóveda cifrada con patrón, foto del intruso, notas de voz, varias bóvedas y respaldo cifrado.
+
+## Notas para el revisor
+AryVault no usa cuentas ni inicio de sesión. Al abrir la app por primera vez, toca "Crear bóveda", dibuja un patrón (por ejemplo una L con 4 o más puntos) y repítelo para confirmarlo. Esa es tu bóveda de prueba.
+Para ver las compras: Ajustes → "Pasa a AryVault Pro". Ahí están los 3 planes y el botón "Restaurar compras".
+La cámara se usa para la foto del intruso (opcional) y para tomar fotos dentro de la bóveda; el micrófono para notas de voz; Face ID, solo si el usuario lo activa.
+
+## Privacidad de la app (App Privacy)
+- **Seguimiento (tracking):** No.
+- **Datos que se recopilan:** Compras (historial de compras) e Identificadores (ID de usuario anónimo), solo para el funcionamiento de la app, a través de RevenueCat. Vinculados al ID anónimo, no usados para publicidad ni seguimiento.
+- El contenido de la bóveda (fotos, notas, etc.) nunca sale del dispositivo, así que no se declara.
+
+## Cifrado (pregunta de exportación)
+La compilación ya incluye `ITSAppUsesNonExemptEncryption = false`, por lo que App Store Connect no debería preguntarlo. Es una declaración legal tuya: AryVault cifra con las funciones criptográficas del propio sistema (Web Crypto de iOS) y HTTPS. Si Apple pide documentación adicional, responde que usa solo cifrado estándar del sistema.
+
+## Capturas (iPhone 6,9", 1290×2796)
+Orden: 01 Todo lo privado · 02 Patrón · 03 Fotos · 04 Intrusos · 05 Bóvedas/Ajustes · 06 Pro.
