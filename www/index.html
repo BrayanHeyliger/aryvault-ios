@@ -430,7 +430,7 @@ const loadScript=src=>new Promise(r=>{const s=document.createElement('script');s
 const RC_KEY='appl_FPPvhOMuVAOdUdXdXxEweaVCBRI',FREE_MAX=30,PRIVACY_URL='https://brayanheyliger.github.io/aryvault-ios/privacy.html',TERMS_URL='https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 let rcReady=false,rcPk={};
 const setPro=on=>{try{if(on)localStorage.setItem('av_pro','1');else localStorage.removeItem('av_pro')}catch(e){}};
-const rcApply=ci=>{const on=!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active.pro);const was=isPro();setPro(on);if(was&&!on){try{localStorage.setItem('av_theme','base')}catch(e){}}return on};
+const rcApply=ci=>{const ea=(ci&&ci.entitlements&&ci.entitlements.active)||{},on=!!(ea.pro||ea.aryvault_pro);const was=isPro();setPro(on);if(was&&!on){try{localStorage.setItem('av_theme','base')}catch(e){}}return on};
 async function rcInit(){
  if(!NV||!NV.Purchases||RC_KEY.indexOf('REEMPLAZAR')>=0)return;
  try{await NV.Purchases.configure({apiKey:RC_KEY});rcReady=true;
