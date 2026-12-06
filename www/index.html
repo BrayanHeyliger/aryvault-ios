@@ -185,7 +185,7 @@ textarea.inp{font-family:inherit;height:130px;padding:16px 18px;resize:none;line
 @keyframes wv{0%{transform:scale(.7);opacity:.7}55%{opacity:.3}100%{transform:scale(1.75);opacity:0}}
 @media(prefers-reduced-motion:reduce){.hx,.wv{animation:none}}
 .plus{position:absolute;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));animation:in .25s ease}
-.plus .x{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top))}
+.plus{padding-bottom:0!important}.plus .hero{padding:22px 0 8px}.plus .hero .logo{margin-bottom:8px}.plus .hero h1{font-size:clamp(24px,7vw,30px)}.plus .hero p{font-size:15px;margin-top:4px}.plus .ft{padding:7px 0;gap:12px}.plus .ft .ic{width:36px;height:36px;border-radius:12px}.plus .ft b{font-size:15px}.plus .ft small{font-size:12.5px;margin-top:1px}.plus .pbar{position:sticky;bottom:0;margin:6px -22px 0;padding:10px 22px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(10,12,22,0),var(--bg) 14px);z-index:2}.plus .pl{margin:14px 0 8px}.plus .pl button{min-height:78px;padding:12px 4px 10px}.plus .pl b{font-size:18px}.plus .pl span{font-size:13px}.plus .x{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top))}
 .plus .hero{display:block;background:none;border:0;border-radius:0;margin:0;text-align:center;padding:34px 0 18px;position:relative}
 .plus .hero:before{content:"";position:absolute;left:50%;top:-30px;width:300px;height:220px;margin-left:-150px;background:radial-gradient(closest-side,rgba(124,92,255,.45),transparent);filter:blur(10px)}
 .plus .hero .logo{margin:0 auto 14px;position:relative}
@@ -1224,11 +1224,11 @@ function plusScreen(why){
   const pro=isPro(),nat=isNative();
   o.innerHTML=`<button class="ib x" id="px" aria-label="Cerrar">${I.x}</button><div class="hero"><div class="logo sm">${I.key}</div><h1>AryVault Pro</h1><p class="mu">${pro?'Tu plan Pro está activo':(why||'Todo lo de AryVault, sin límites')}</p></div>
   ${FEATS.map(f=>`<div class="ft"><span class="ic">${f[0]}</span><span><b>${f[1]}</b><small>${f[2]}</small></span>${f[3]?`<span class="fr">${f[3]}</span>`:''}</div>`).join('')}
-  ${pro?'':`<div class="pl"><button data-p="monthly" class="${plan==='monthly'?'on':''}"><b>${px('monthly')}</b><span>al mes</span></button><button data-p="yearly" class="${plan==='yearly'?'on':''}"><b>${px('yearly')}</b><span>al año</span></button><button data-p="life" class="${plan==='life'?'on':''}"><em>Lanzamiento</em><b>${px('life')}</b><span>pago único</span></button></div>`}
-  <button class="btn pri" id="pgo" style="margin-top:${pro?'22px':'4px'}" ${busy?'disabled':''}>${pro?'Listo':busy?'Procesando…':(plan==='life'?'Comprar de por vida':'Probar 7 días gratis')}</button>
-  <p class="mu" style="text-align:center;font-size:13px;line-height:1.5;margin-top:12px">${pro?'':plan==='life'?'Un solo pago, sin renovaciones. Tuyo para siempre.':(plan==='yearly'?'Después '+px('yearly')+' al año. ':'Después '+px('monthly')+' al mes. ')+'Se renueva solo; cancela cuando quieras en los ajustes de tu Apple ID.'}</p>
-  ${pro?'':`<button class="link" id="prs" style="width:100%">Restaurar compras</button><p class="mu" style="text-align:center;font-size:12px;margin-top:6px"><a href="${TERMS_URL}" target="_blank" rel="noopener" style="color:inherit">Términos de uso</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener" style="color:inherit">Privacidad</a></p>`}
-  ${pro&&!nat?`<button class="link" id="poff" style="width:100%">Desactivar Pro (demo)</button>`:''}`;
+  <div class="pbar">${pro?'':`<div class="pl"><button data-p="monthly" class="${plan==='monthly'?'on':''}"><b>${px('monthly')}</b><span>al mes</span></button><button data-p="yearly" class="${plan==='yearly'?'on':''}"><b>${px('yearly')}</b><span>al año</span></button><button data-p="life" class="${plan==='life'?'on':''}"><em>Lanzamiento</em><b>${px('life')}</b><span>pago único</span></button></div>`}
+  <button class="btn pri" id="pgo" style="margin-top:${pro?'8px':'2px'}" ${busy?'disabled':''}>${pro?'Listo':busy?'Procesando…':(plan==='life'?'Comprar de por vida':'Probar 7 días gratis')}</button>
+  <p class="mu" style="text-align:center;font-size:12px;line-height:1.4;margin-top:8px">${pro?'':plan==='life'?'Un solo pago, sin renovaciones. Tuyo para siempre.':(plan==='yearly'?'Después '+px('yearly')+' al año. ':'Después '+px('monthly')+' al mes. ')+'Se renueva solo; cancela cuando quieras en los ajustes de tu Apple ID.'}</p>
+  ${pro?'':`<button class="link" id="prs" style="width:100%;padding:6px 0">Restaurar compras</button><p class="mu" style="text-align:center;font-size:12px;margin-top:6px"><a href="${TERMS_URL}" target="_blank" rel="noopener" style="color:inherit">Términos de uso</a> · <a href="${PRIVACY_URL}" target="_blank" rel="noopener" style="color:inherit">Privacidad</a></p>`}
+  ${pro&&!nat?`<button class="link" id="poff" style="width:100%">Desactivar Pro (demo)</button>`:''}</div>`;
   $('#px',o).onclick=()=>o.remove();
   o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{plan=b.dataset.p;draw()});
   $('#pgo',o).onclick=async()=>{
