@@ -26,7 +26,7 @@ Guarda lo importante en una bóveda cifrada que solo se abre con tu patrón. Fot
 ARYVAULT PRO
 Archivos sin límite (gratis hasta 30), apariencias como la calculadora, modo de coacción con bóveda señuelo, bóvedas ilimitadas, Face ID y huella.
 
-Planes: mensual, anual (con 7 días de prueba gratis) o pago único de por vida. Las suscripciones se renuevan automáticamente salvo que las canceles al menos 24 horas antes de que termine el periodo. Puedes gestionarlas o cancelarlas en los ajustes de tu Apple ID. El cargo se hace a tu cuenta de Apple al confirmar la compra.
+Planes: mensual o anual (los dos con 7 días de prueba gratis) o pago único de por vida. Las suscripciones se renuevan automáticamente salvo que las canceles al menos 24 horas antes de que termine el periodo. Puedes gestionarlas o cancelarlas en los ajustes de tu Apple ID. El cargo se hace a tu cuenta de Apple al confirmar la compra.
 
 Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Política de privacidad: https://brayanheyliger.github.io/aryvault-ios/privacy.html
@@ -48,4 +48,4 @@ La cámara se usa para la foto del intruso (opcional) y para tomar fotos dentro 
 La compilación ya incluye `ITSAppUsesNonExemptEncryption = false`, por lo que App Store Connect no debería preguntarlo. Es una declaración legal tuya: AryVault cifra con las funciones criptográficas del propio sistema (Web Crypto de iOS) y HTTPS. Si Apple pide documentación adicional, responde que usa solo cifrado estándar del sistema.
 
 ## Capturas (iPhone 6,9", 1290×2796)
-Orden: 01 Todo lo privado · 02 Patrón · 03 Fotos · 04 Intrusos · 05 Bóvedas/Ajustes · 06 Pro.
+Orden: 01 Tu privacidad, bajo llave · 02 Tu patrón es la única llave · 03 Fotos y videos a salvo · 04 Notas · 05 Contraseñas y notas de voz · 06 Foto del intruso · 07 Una bóveda por cada parte de tu vida · 08 AryVault Pro.
