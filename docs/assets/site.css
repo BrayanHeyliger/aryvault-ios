@@ -362,3 +362,9 @@ footer a:hover{color:var(--tx)}
 [data-theme=dark] .t .d{color:var(--mu)}
 html,body,.t,.wc,.gc,.step,details,.chip,nav.top{transition:background-color .4s,color .4s,border-color .4s}
 [data-theme=dark] #boot{background:#0b0c16}[data-theme=dark] #boot .lb{color:#a1a1ad}
+
+/* sin movimiento lateral en el móvil */
+html{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+body{max-width:100vw;position:relative;overflow-x:hidden;touch-action:pan-y pinch-zoom}
+section,.final,.trust,.hero,.tick,footer,.art,.rel,.hub{overflow-x:clip}
+.pad{touch-action:none}
