@@ -43,6 +43,12 @@ workflows:
           perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
           cat ios/App/Podfile
           npx cap sync ios
+      - name: Icono de la app
+        script: |
+          SET=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          ls $SET
+          cp resources/AppIcon-512@2x.png "$SET/AppIcon-512@2x.png"
+          cat $SET/Contents.json
       - name: Cifrado exento (formulario de exportación)
         script: |
           PL=ios/App/App/Info.plist
