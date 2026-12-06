@@ -373,6 +373,66 @@ textarea.inp{font-family:inherit;height:130px;padding:16px 18px;resize:none;line
 .vtm{font-size:44px;font-weight:700;text-align:center;margin:18px 0;font-variant-numeric:tabular-nums}
 .rdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--er);margin-right:8px;animation:pls 1s infinite}@keyframes pls{50%{opacity:.3}}
 .tr{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:330px;margin-top:10px;border-top:1px solid var(--line);padding-top:22px}.tr>div{display:flex;flex-direction:column;align-items:center;gap:9px;color:#b9a8ff;font-size:13px;line-height:1.35;font-weight:500}.tr>div+div{border-left:1px solid var(--line)}.tr span{color:var(--mu)}
+
+/* ===== iPad / pantallas anchas: diseño nativo ===== */
+@media(min-width:700px) and (min-height:600px){
+:root{--px:max(48px,calc((100vw - 1000px)/2))}
+body{background:var(--bg)}
+#app{max-width:none;border:0}
+.scr{padding:44px var(--px) 36px}
+.hdr{margin:-44px calc(-1*var(--px)) 0;padding:44px var(--px) 14px;top:-44px}
+h1{font-size:46px}h2{font-size:32px}
+.btn{height:66px;font-size:20px;max-width:520px;margin-left:auto;margin-right:auto}
+.ib{width:58px;height:58px;border-radius:18px}
+.logo{width:136px;height:136px;border-radius:36px}.logo.sm{width:84px;height:84px;border-radius:26px}
+.pad{width:min(64vw,60dvh,620px);height:min(64vw,60dvh,620px)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.tile{border-radius:24px}.tile .nm{font-size:15px;padding:26px 14px 12px}.tile.fo b{font-size:19px}.tile.fo span{font-size:15px}
+.cr{font-size:16px;padding:10px 18px}
+.bento{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(150px,19vh,210px);gap:18px;margin-top:22px}
+.bento .t{border-radius:30px;padding:20px}
+.bento .t b{font-size:21px}.bento .t small{font-size:14.5px}
+.bento .n{font-size:32px;right:20px;top:16px}
+.bento .ico{width:44px;height:44px;border-radius:14px;margin-bottom:12px}
+.bento .big{grid-column:span 2;grid-row:span 2}
+.bento .vtile{grid-column:span 2}
+.bento .wide{grid-column:span 2}
+.bento .lb b{font-size:24px}.bento .badge{font-size:14px;padding:6px 12px}
+.bento .vplay{width:64px;height:64px}
+.bento .vwave{height:40px;gap:4px}.bento .vwave s{width:4px}
+.bento .snip{font-size:15px}
+.dock{left:50%;right:auto;width:min(620px,calc(100% - 80px));transform:translateX(-50%);padding:10px 14px;border-radius:36px}
+.fab{right:max(32px,calc((100vw - 1000px)/2));width:78px;height:78px;border-radius:26px}
+.row{font-size:20px;padding:19px 6px}.row .ic{width:52px;height:52px;border-radius:16px}.row small{font-size:15.5px}
+.tag{font-size:14px}
+.ov{align-items:center;justify-content:center}
+.sheet{width:min(640px,calc(100% - 80px));max-height:86%;border-radius:32px;border:1px solid var(--line);padding:22px 30px 34px}
+.grab{display:none}
+.encw{max-width:420px;padding:36px 30px 30px}
+.st{padding:calc(20px + env(safe-area-inset-top)) var(--px) 0!important}
+.stb{padding-bottom:40px}
+.gt{font-size:14px;margin:26px 8px 10px}
+.grp{border-radius:24px;padding:0 22px}.grp .row{padding:16px 0;font-size:19px}.grp .row .ic{width:46px;height:46px;border-radius:14px}
+.full{padding:40px var(--px) 30px}
+.words{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.w{font-size:20px;padding:18px 8px}
+.inp{height:66px;font-size:20px}
+.ned{max-width:900px;box-shadow:0 0 0 1px var(--line)}
+.vbody .note{max-width:620px;font-size:22px}
+.plus{padding:calc(24px + env(safe-area-inset-top)) max(40px,calc((100vw - 640px)/2)) 0}
+.plus .pbar{margin-left:calc(-1*max(40px,(100vw - 640px)/2));margin-right:calc(-1*max(40px,(100vw - 640px)/2));padding-left:max(40px,calc((100vw - 640px)/2));padding-right:max(40px,calc((100vw - 640px)/2))}
+.toast{font-size:16px;padding:12px 20px}
+.gd .art{width:min(60vw,420px);height:min(60vw,420px);max-height:44dvh;max-width:44dvh}
+.gd .txt p{font-size:20px;max-width:460px}.gd h2{font-size:32px}
+.tr{max-width:440px}
+.bento{grid-auto-rows:clamp(160px,24vh,300px)}
+.bento .t[data-s="notes"],.bento .t.intr,.bento .t[data-s="folders"]{grid-column:span 2}
+.bento .t .ico{margin-bottom:14px}
+.nc2{padding:22px 24px;border-radius:24px;margin-bottom:14px}.nc2 b{font-size:22px}.nc2 b span{font-size:15px}
+.plus .ft{padding:15px 0;gap:18px}.ft .ic{width:56px;height:56px;border-radius:17px}.ft b{font-size:21px}.ft small{font-size:16px}.ft .fr{font-size:15px;max-width:120px}
+.pl{gap:14px}.pl button{min-height:136px;border-radius:22px}.pl b{font-size:28px}.pl s,.pl span{font-size:15px}
+.plus .hero h1{font-size:40px}.plus .hero p{font-size:20px}.plus .hero .logo{width:110px;height:110px}
+}
 </style>
 </head>
 <body>
