@@ -41,4 +41,5 @@ done <<< "$PICK"
 # Registros de cierres del Mac
 mkdir -p "$OUT/crashes"; cp ~/Library/Logs/DiagnosticReports/*App* "$OUT/crashes/" 2>/dev/null
 ls "$OUT/crashes" | head
+python3 "$(dirname "$0")/crash_summary.py"
 exit $FAIL
