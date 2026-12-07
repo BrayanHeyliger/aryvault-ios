@@ -80,7 +80,8 @@ p{margin:0}
 .tag{font-size:13px;padding:4px 11px;border-radius:99px;background:rgba(124,92,255,.16);color:#B8A8FF;margin-left:auto;flex:none}
 .st{padding:calc(14px + env(safe-area-inset-top)) 18px 0!important}.st .sh2{margin-bottom:6px}.stb{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(28px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}.sw{width:50px;height:30px;border-radius:99px;background:#2b3050;position:relative;flex:none;margin-left:auto;transition:.2s}.sw:after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:linear-gradient(135deg,var(--ac),var(--ac2))}.sw.on:after{left:23px}
 .gt{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:20px 6px 8px}.grp{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:0 14px;overflow:hidden}.grp .row{padding:13px 0;gap:14px;font-size:17px}.grp .row .ic{width:38px;height:38px;border-radius:11px}.stb .pcard{margin:4px 0 0}
-.full{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:28px 22px 24px;animation:in .25s}
+.full{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));animation:in .25s;overflow-y:auto}
+@media(max-height:720px){.full{padding-top:calc(14px + env(safe-area-inset-top))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}.full .btn{height:50px!important;font-size:16px!important}.full>div>div[style*="flex:1"]{min-height:4px!important}.full .rcode{margin:12px 0 8px;gap:8px}.full .rcode div{padding:13px 0;font-size:24px}.full p.mu{font-size:14px!important;margin-top:6px!important}.full h2{margin-top:10px!important}.full label{margin:12px 0 10px!important}}
 .rcode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 16px}.rcode div{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px 0;text-align:center;font:700 28px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#d8d0ff}
 .words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0}
 .w{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center;font-size:18px;font-weight:600}
@@ -414,7 +415,7 @@ h1{font-size:46px}h2{font-size:32px}
 .stb{padding-bottom:40px}
 .gt{font-size:14px;margin:26px 8px 10px}
 .grp{border-radius:24px;padding:0 22px}.grp .row{padding:16px 0;font-size:19px}.grp .row .ic{width:46px;height:46px;border-radius:14px}
-.full{padding:40px var(--px) 30px}
+.full{padding:calc(40px + env(safe-area-inset-top)) var(--px) calc(30px + env(safe-area-inset-bottom))}.full .btn{max-width:none}
 .words{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .w{font-size:20px;padding:18px 8px}
 .inp{height:66px;font-size:20px}
@@ -615,7 +616,7 @@ async function bioUnlock(){
 const getAL=()=>{try{const v=localStorage.getItem('av_al');return v===null?5:+v}catch(e){return 5}};
 let lastAct=Date.now();
 ['pointerdown','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},true));
-setInterval(()=>{const m=getAL();if(m&&S&&!picking&&Date.now()-lastAct>m*60000)lockNow()},4000);
+setInterval(()=>{const m=getAL();if(m&&S&&!picking&&Date.now()>pickGrace&&Date.now()-lastAct>m*60000)lockNow()},4000);
 /* ---------- recordatorio de respaldo ---------- */
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}};
 function needBackup(nf){if(nf<1)return false;const now=Date.now(),last=lsGet('av_bk',0),snz=lsGet('av_bkd',0);if(now<snz)return false;return !last||now-last>7*864e5}
@@ -747,9 +748,9 @@ function phraseScreen(words,title){return new Promise(res=>{
  <h2 style="margin-top:16px">${esc(title||'Tu código de recuperación')}</h2>
  <p class="mu" style="margin-top:10px;font-size:16px;line-height:1.55">Si olvidas tu patrón, este código es la única forma de abrir tu bóveda. Guárdalo lejos del teléfono.</p>
  <div class="rcode">${words.map(w=>`<div>${esc(w)}</div>`).join('')}</div>
- <div style="flex:1"></div>
+ <div style="flex:1;max-height:44px;min-height:14px"></div>
  <div style="display:flex;flex-direction:column;gap:12px"><button class="btn sec" id="cp" style="height:56px;font-size:17px">Copiar código</button><button class="btn sec" id="im" style="height:56px;font-size:17px">Guardar como imagen</button></div>
- <div style="flex:1.2"></div>
+ <div style="flex:1;min-height:16px"></div>
  <label style="display:flex;gap:12px;align-items:center;font-size:16px;margin:18px 0 14px"><input type="checkbox" id="ck" style="width:24px;height:24px;accent-color:#7C5CFF"> Ya lo guardé en un lugar seguro</label>
  <button class="btn pri" id="go">Continuar</button></div>`,'full');
  $('#cp',o).onclick=async()=>{try{await navigator.clipboard.writeText(words.join('-'));toast('Código copiado')}catch(e){toast('Cópialo a mano: '+words.join('-'),5000)}};
@@ -1133,8 +1134,10 @@ async function paintSearch(host,term,tok){
 }
 
 async function lockNow(){if(window.__nf){try{await window.__nf()}catch(e){}}calcOpen=false;q='';sect=null;noteCache.clear();clearSession();setView('lock')}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!picking)lockNow()});
-let picking=false;
+let picking=false,pickGrace=0,_pp=false;
+/* el selector de archivos del sistema avisa tarde de que la app pasó a segundo plano: margen tras cerrarlo */
+setInterval(()=>{if(_pp&&!picking){pickGrace=Date.now()+8000;lastAct=Date.now()}_pp=picking},150);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!picking&&Date.now()>pickGrace)lockNow()});
 function addMenu(){
  const o=sheet(`<h2 style="margin-bottom:6px">Agregar a la bóveda</h2>
  <button class="row" id="a1"><span class="ic">${I.img}</span><span>Fotos y videos<small>Desde tu galería</small></span></button>
@@ -1147,7 +1150,8 @@ function addMenu(){
  $('#a1',o).onclick=()=>pick('image/*,video/*');$('#a2',o).onclick=()=>pick('image/*',true);$('#a3',o).onclick=()=>pick('*/*');
  $('#a4',o).onclick=async()=>{o.remove();const n=await askText('Nueva carpeta','','','Nombre de la carpeta');if(n){await addFolder(n,folder);render()}};
 }
-async function ingest(files){
+async function ingest(files){picking=true;try{return await ingest0(files)}finally{picking=false}}
+async function ingest0(files){
  if(!files.length)return;
  let skipped=0;{const fl=freeLeft();if(fl<1){limitHit();return}if(fl<files.length){skipped=files.length-fl;files=files.slice(0,fl)}}
  const big=files.filter(f=>f.size>250*1048576);if(big.length){toast('Archivo muy grande ('+fmt(big[0].size)+'). El máximo recomendado es 250 MB.',4200);files=files.filter(f=>f.size<=250*1048576);if(!files.length)return}
