@@ -56,9 +56,10 @@ if(hero&&!reduce){
 }
 
 /* ---------- texto que se escribe ---------- */
+var EN=document.documentElement.lang==='en';
 var ty=$('.typed i');
 if(ty){
-  var words=['tus fotos','tus videos','tus notas','tus contraseñas','tus documentos'],wi=0;
+  var words=EN?['your photos','your videos','your notes','your passwords','your documents']:['tus fotos','tus videos','tus notas','tus contraseñas','tus documentos'],wi=0;
   (async function(){
     if(reduce){ty.textContent=words[0];return}
     while(true){
@@ -141,13 +142,13 @@ if(vp){
   (async function(){
     await new Promise(function(r){var t=setInterval(function(){if(H.classList.contains('ready')){clearInterval(t);r()}},60)});
     await sleep(900);var n=0;
-    if(reduce){vp.classList.add('open');stat.textContent='● BÓVEDA ABIERTA';return}
+    if(reduce){vp.classList.add('open');stat.textContent=EN?'● VAULT OPEN':'● BÓVEDA ABIERTA';return}
     while(true){
       await vs.when();
-      hp.reset();vp.classList.remove('open');stat.textContent='● BLOQUEADA · AES-256';
+      hp.reset();vp.classList.remove('open');stat.textContent=EN?'● LOCKED · AES-256':'● BLOQUEADA · AES-256';
       var ok=await hp.play(paths[n++%paths.length],250);
       if(!ok)continue;
-      await sleep(350);vp.classList.add('open');stat.textContent='● BÓVEDA ABIERTA';
+      await sleep(350);vp.classList.add('open');stat.textContent=EN?'● VAULT OPEN':'● BÓVEDA ABIERTA';
       await sleep(3600);
       vp.classList.remove('open');await sleep(900);
     }
@@ -162,11 +163,11 @@ if(pn){
   ip.interactive(function(s){
     clearTimeout(relock);
     if(s.length>=4){
-      say('● Patrón correcto · bóveda abierta','ok');pn.classList.add('open');
-      relock=setTimeout(function(){pn.classList.remove('open');ip.reset();say('Dibuja un patrón de 4 puntos o más')},4800);
+      say(EN?'● Pattern correct · vault open':'● Patrón correcto · bóveda abierta','ok');pn.classList.add('open');
+      relock=setTimeout(function(){pn.classList.remove('open');ip.reset();say(EN?'Draw a pattern of 4 dots or more':'Dibuja un patrón de 4 puntos o más')},4800);
     }else{
-      var p=$('.pad',pn);p.classList.add('bad');say('● Muy corto · une al menos 4 puntos','no');
-      setTimeout(function(){ip.reset();say('Dibuja un patrón de 4 puntos o más')},900);
+      var p=$('.pad',pn);p.classList.add('bad');say(EN?'● Too short · connect at least 4 dots':'● Muy corto · une al menos 4 puntos','no');
+      setTimeout(function(){ip.reset();say(EN?'Draw a pattern of 4 dots or more':'Dibuja un patrón de 4 puntos o más')},900);
     }
   });
   /* demostración mientras nadie la toca */
@@ -195,14 +196,14 @@ if(cg){
   async function go(enc){
     var my=++run,t0=performance.now(),dur=reduce?10:1500;
     btns.forEach(function(b){b.classList.toggle('on',(b.dataset.m==='enc')===enc)});
-    mode.textContent=enc?'Cifrando con AES-256…':'Descifrando con tu patrón…';
+    mode.textContent=EN?(enc?'Encrypting with AES-256…':'Decrypting with your pattern…'):(enc?'Cifrando con AES-256…':'Descifrando con tu patrón…');
     while(my===run){
       var k=Math.min(1,(performance.now()-t0)/dur);
       rows.forEach(function(_,i){show(i,enc,Math.max(0,Math.min(1,k*1.3-i*.1)))});
       fill.style.setProperty('--p',Math.round(k*100)+'%');lbl.textContent=Math.round(k*100)+'%';
       if(k>=1)break;await new Promise(function(r){requestAnimationFrame(r)});
     }
-    if(my===run)mode.textContent=enc?'Ilegible sin tu patrón':'Archivo abierto';
+    if(my===run)mode.textContent=EN?(enc?'Unreadable without your pattern':'File opened'):(enc?'Ilegible sin tu patrón':'Archivo abierto');
   }
   btns.forEach(function(b){b.addEventListener('click',function(){user=true;go(b.dataset.m==='enc')})});
   rows.forEach(function(r,i){r.textContent=r.dataset.n});
