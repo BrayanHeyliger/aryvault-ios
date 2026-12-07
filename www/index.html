@@ -1693,13 +1693,8 @@ function introSound(){
 (async()=>{
  const t0=Date.now();
  app.innerHTML=`<div class="splash" id="sp"><div class="sg"></div><div class="lg"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="sh" d="M38 56V42a22 22 0 0 1 44 0v14" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><g class="bd"><rect x="26" y="54" width="68" height="48" rx="14" fill="#fff"/><circle class="kh" cx="60" cy="74" r="6" fill="#5B3FE0"/><rect class="kh" x="57.5" y="76" width="5" height="12" rx="2.5" fill="#5B3FE0"/></g></svg></div><div class="nm" aria-label="AryVault">${[...'AryVault'].map((c,i)=>`<span style="animation-delay:${(1.15+i*.06).toFixed(2)}s">${c}</span>`).join('')}</div><p class="tg">Tu bóveda privada</p></div>`;
- const snd=introSound();let tapped=false;try{tapped=localStorage.getItem('av_introtap')==='1'}catch(e){}const hold=!snd.ready&&snd.probe&&!tapped;const spEl=document.getElementById('sp');
- if(hold){spEl.classList.add('hold');spEl.insertAdjacentHTML('beforeend','<div class="tap"><div class="fg"><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></div><span>Toca la pantalla para cerrar el candado</span></div>');
-  await new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;removeEventListener('click',f,true);removeEventListener('touchend',f,true);try{localStorage.setItem('av_introtap','1')}catch(e){}snd.play();r()};addEventListener('click',f,true);addEventListener('touchend',f,true)});
-  spEl.classList.remove('hold');const tp=spEl.querySelector('.tap');if(tp)tp.remove()}
- else snd.play();
  const t1=Date.now();
- await openDB();await nativeInit();const vs=await DB.all('vaults');
+ let vs=[];try{await openDB();await Promise.race([nativeInit(),new Promise(r=>setTimeout(r,4000))]);vs=await DB.all('vaults')}catch(e){vs=[]}
  await new Promise(r=>setTimeout(r,Math.max(0,2500-(Date.now()-t1))));
  const sp=$('#sp');if(sp){sp.classList.add('out');await new Promise(r=>setTimeout(r,380))}
  setView(vs.length?'lock':'welcome');
