@@ -96,7 +96,7 @@ textarea.inp{font-family:inherit;height:130px;padding:16px 18px;resize:none;line
 .vbody img,.vbody video{max-width:100%;max-height:100%;object-fit:contain}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:56px;border-radius:14px;background:rgba(26,31,53,.7);display:grid;place-items:center}
 .vbot{display:flex;gap:10px;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
-.vbot .btn{height:56px}
+.vbot .btn{height:56px;flex:1 1 0;min-width:0;width:auto}
 .sp{height:14px}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ok);background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.22);padding:5px 11px;border-radius:99px}
 .ov.ctr{align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(8px);background:rgba(5,6,14,.62)}
@@ -383,6 +383,7 @@ body{background:var(--bg)}
 .hdr{margin:-44px calc(-1*var(--px)) 0;padding:44px var(--px) 14px;top:-44px}
 h1{font-size:46px}h2{font-size:32px}
 .btn{height:66px;font-size:20px;max-width:520px;margin-left:auto;margin-right:auto}
+.vbot .btn{max-width:none;margin:0;flex:1;min-width:0;height:60px}
 .ib{width:58px;height:58px;border-radius:18px}
 .logo{width:136px;height:136px;border-radius:36px}.logo.sm{width:84px;height:84px;border-radius:26px}
 .pad{width:min(64vw,60dvh,620px);height:min(64vw,60dvh,620px)}
