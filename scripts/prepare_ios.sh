@@ -1,0 +1,37 @@
+#!/bin/bash
+# Prepara el proyecto iOS igual que el flujo de TestFlight, pero sin firma (para simuladores).
+set -e
+npm install
+npm run build:native
+npx cap add ios
+python3 - <<'PY'
+import re
+p = "ios/App/Podfile"
+s = open(p).read()
+s = re.sub(r"platform :ios, '[0-9.]+'", "platform :ios, '15.0'", s)
+add = (
+    "  installer.pods_project.targets.each do |t|\n"
+    "    t.build_configurations.each do |c|\n"
+    "      c.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'\n"
+    "      c.build_settings['CODE_SIGNING_REQUIRED'] = 'NO'\n"
+    "      c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'\n"
+    "    end\n"
+    "  end\n"
+)
+new, n = re.subn(r"post_install do \|installer\|\n", lambda m: m.group(0) + add, s, count=1)
+if n == 0:
+    new = s + "\npost_install do |installer|\n" + add + "end\n"
+open(p, "w").write(new)
+PY
+perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
+npx cap sync ios
+SET=ios/App/App/Assets.xcassets/AppIcon.appiconset
+cp resources/AppIcon-512@2x.png "$SET/AppIcon-512@2x.png"
+PL=ios/App/App/Info.plist
+/usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $PL || true
+add_key() { /usr/libexec/PlistBuddy -c "Delete :$1" $PL 2>/dev/null || true; /usr/libexec/PlistBuddy -c "Add :$1 string $2" $PL; }
+add_key NSCameraUsageDescription "AryVault usa la camara para la foto del intruso y para tomar fotos y videos dentro de tu boveda."
+add_key NSMicrophoneUsageDescription "AryVault usa el microfono para grabar notas de voz y videos dentro de tu boveda."
+add_key NSPhotoLibraryUsageDescription "AryVault necesita acceso a tus fotos para importarlas a tu boveda cifrada."
+add_key NSPhotoLibraryAddUsageDescription "AryVault puede guardar en tus fotos las imagenes que exportes de tu boveda."
+add_key NSFaceIDUsageDescription "AryVault usa Face ID para abrir tu boveda sin dibujar el patron."

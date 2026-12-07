@@ -117,3 +117,25 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false
+
+  ios-simulator-test:
+    name: AryVault - prueba en simuladores (iPad e iPhone)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      node: 20
+    scripts:
+      - name: Preparar proyecto iOS
+        script: bash scripts/prepare_ios.sh
+      - name: Compilar version Release para simulador
+        script: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$CM_BUILD_DIR/dd" CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -60
+          test -d "$CM_BUILD_DIR/dd/Build/Products/Release-iphonesimulator/App.app"
+      - name: Abrir en iPad e iPhone y guardar capturas
+        script: |
+          bash scripts/sim_test.sh "$CM_BUILD_DIR/dd/Build/Products/Release-iphonesimulator/App.app" "$CM_BUILD_DIR/resultado"
+    artifacts:
+      - resultado/**
