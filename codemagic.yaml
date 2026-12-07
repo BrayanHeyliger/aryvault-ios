@@ -61,6 +61,8 @@ workflows:
           add_key NSPhotoLibraryAddUsageDescription "AryVault puede guardar en tus fotos las imagenes que exportes de tu boveda."
           add_key NSFaceIDUsageDescription "AryVault usa Face ID para abrir tu boveda sin dibujar el patron."
           /usr/libexec/PlistBuddy -c "Print" $PL | head -40
+      - name: Ciclo de vida por escenas (evita el cierre al abrir en iOS nuevo)
+        script: bash scripts/patch_scene.sh
       - name: Preparar llavero
         script: keychain initialize
       - name: Limpiar certificados viejos de Apple

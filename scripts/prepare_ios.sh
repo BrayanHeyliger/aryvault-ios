@@ -35,3 +35,4 @@ add_key NSMicrophoneUsageDescription "AryVault usa el microfono para grabar nota
 add_key NSPhotoLibraryUsageDescription "AryVault necesita acceso a tus fotos para importarlas a tu boveda cifrada."
 add_key NSPhotoLibraryAddUsageDescription "AryVault puede guardar en tus fotos las imagenes que exportes de tu boveda."
 add_key NSFaceIDUsageDescription "AryVault usa Face ID para abrir tu boveda sin dibujar el patron."
+bash scripts/patch_scene.sh || exit 1
