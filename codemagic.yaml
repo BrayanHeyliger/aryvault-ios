@@ -126,6 +126,8 @@ workflows:
     max_build_duration: 45
     environment:
       node: 20
+      vars:
+        DEBUG_OVERLAY: "1"
     scripts:
       - name: Preparar proyecto iOS
         script: bash scripts/prepare_ios.sh

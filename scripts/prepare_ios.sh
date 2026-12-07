@@ -36,3 +36,19 @@ add_key NSPhotoLibraryUsageDescription "AryVault necesita acceso a tus fotos par
 add_key NSPhotoLibraryAddUsageDescription "AryVault puede guardar en tus fotos las imagenes que exportes de tu boveda."
 add_key NSFaceIDUsageDescription "AryVault usa Face ID para abrir tu boveda sin dibujar el patron."
 bash scripts/patch_scene.sh || exit 1
+if [ "$DEBUG_OVERLAY" = "1" ]; then
+python3 - <<'PY'
+p="ios/App/App/public/index.html"
+s=open(p,encoding="utf-8").read()
+dbg='''<script>(function(){var d;function box(){if(!d){d=document.createElement("div");d.style.cssText="position:fixed;left:0;right:0;top:70px;z-index:2147483647;background:#b00020;color:#fff;font:13px/1.35 monospace;padding:8px;white-space:pre-wrap;word-break:break-all;max-height:60vh;overflow:hidden";(document.body||document.documentElement).appendChild(d)}return d}
+function log(t){try{var b=box();b.textContent+=t.slice(0,400)+"\\n"}catch(e){}}
+window.addEventListener("error",function(e){log("ERROR: "+e.message+" @"+(e.filename||"").split("/").pop()+":"+e.lineno)});
+window.addEventListener("unhandledrejection",function(e){log("REJECT: "+(e.reason&&(e.reason.stack||e.reason.message||e.reason)))});
+var ce=console.error;console.error=function(){try{log("console.error: "+[].slice.call(arguments).join(" "))}catch(x){}ce.apply(console,arguments)};
+setTimeout(function(){var sp=document.getElementById("sp"),ap=document.getElementById("app");log("t=6s app="+(ap?ap.children.length:"none")+" sp="+!!sp+" body="+document.body.innerText.slice(0,60).replace(/\\n/g," "))},6000);
+})()</script>'''
+i=s.index("<head>")+6
+open(p,"w",encoding="utf-8").write(s[:i]+dbg+s[i:])
+print("overlay de depuracion agregado")
+PY
+fi
