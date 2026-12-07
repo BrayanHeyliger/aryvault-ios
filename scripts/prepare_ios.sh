@@ -45,10 +45,15 @@ function log(t){try{var b=box();b.textContent+=t.slice(0,400)+"\\n"}catch(e){}}
 window.addEventListener("error",function(e){log("ERROR: "+e.message+" @"+(e.filename||"").split("/").pop()+":"+e.lineno)});
 window.addEventListener("unhandledrejection",function(e){log("REJECT: "+(e.reason&&(e.reason.stack||e.reason.message||e.reason)))});
 var ce=console.error;console.error=function(){try{log("console.error: "+[].slice.call(arguments).join(" "))}catch(x){}ce.apply(console,arguments)};
+var n=0;var iv=setInterval(function(){n++;try{var ap=document.getElementById("app"),sp=document.getElementById("sp"),cs=sp?getComputedStyle(sp):null;console.log("DBG t="+n*2+"s rs="+document.readyState+" win="+innerWidth+"x"+innerHeight+" dpr="+devicePixelRatio+" vis="+document.visibilityState+" app="+(ap?ap.children.length:"none")+" sp="+(sp?(sp.className+" op="+cs.opacity+" r="+JSON.stringify(sp.getBoundingClientRect())):"no")+" body="+document.body.innerText.slice(0,40).replace(/\\n/g," "))}catch(e){console.log("DBG err "+e)}if(n>=10)clearInterval(iv)},2000);console.log("DBG js-inicio");
 setTimeout(function(){var sp=document.getElementById("sp"),ap=document.getElementById("app");log("t=6s app="+(ap?ap.children.length:"none")+" sp="+!!sp+" body="+document.body.innerText.slice(0,60).replace(/\\n/g," "))},6000);
 })()</script>'''
 i=s.index("<head>")+6
 open(p,"w",encoding="utf-8").write(s[:i]+dbg+s[i:])
 print("overlay de depuracion agregado")
+import json
+cp="ios/App/App/capacitor.config.json"
+c=json.load(open(cp));c["loggingBehavior"]="production";json.dump(c,open(cp,"w"),indent=2)
+print("logs de JS activados")
 PY
 fi

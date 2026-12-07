@@ -35,7 +35,9 @@ while IFS='|' read -r TAG UDID NAME; do
     PIDCOL=$(xcrun simctl spawn "$UDID" launchctl list | grep "UIKitApplication:$BID" | awk '{print $1}')
     if [ "$PIDCOL" = "-" ]; then echo ">>> $NAME: LA APP SE CERRO"; FAIL=1; else echo ">>> $NAME: la app sigue abierta (pid $PIDCOL)"; fi
   else echo ">>> $NAME: LA APP SE CERRO"; FAIL=1; fi
-  xcrun simctl spawn "$UDID" log show --last 1m --predicate 'process == "App"' --style compact 2>/dev/null | tail -60 > "$OUT/$TAG.log.txt"
+  xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' --style compact 2>/dev/null > "$OUT/$TAG.full.txt"
+  tail -60 "$OUT/$TAG.full.txt" > "$OUT/$TAG.log.txt"
+  echo "--- mensajes de la app ($NAME) ---"; grep -a -E "DBG|⚡️|\[error\]|Terminat|didFail|WebContent.*(crash|terminat)" "$OUT/$TAG.full.txt" | cut -c1-420 | head -40
   xcrun simctl shutdown "$UDID" 2>/dev/null
 done <<< "$PICK"
 # Registros de cierres del Mac
