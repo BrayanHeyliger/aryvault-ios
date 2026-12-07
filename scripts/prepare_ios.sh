@@ -1,9 +1,9 @@
 #!/bin/bash
 # Prepara el proyecto iOS igual que el flujo de TestFlight, pero sin firma (para simuladores).
-set -e
-npm install
-npm run build:native
-npx cap add ios
+npm install || exit 1
+npm run build:native || exit 1
+# El primer pod install falla a proposito (iOS minimo); se repite tras el parche, igual que el flujo de TestFlight
+npx cap add ios || true
 python3 - <<'PY'
 import re
 p = "ios/App/Podfile"
@@ -24,7 +24,7 @@ if n == 0:
 open(p, "w").write(new)
 PY
 perl -pi -e 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
-npx cap sync ios
+npx cap sync ios || exit 1
 SET=ios/App/App/Assets.xcassets/AppIcon.appiconset
 cp resources/AppIcon-512@2x.png "$SET/AppIcon-512@2x.png"
 PL=ios/App/App/Info.plist
