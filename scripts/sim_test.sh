@@ -28,7 +28,7 @@ while IFS='|' read -r TAG UDID NAME; do
   echo "=============== $NAME ($TAG) ==============="
   xcrun simctl boot "$UDID" 2>/dev/null; xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1
   xcrun simctl install "$UDID" "$APP" || { echo "NO SE PUDO INSTALAR en $NAME"; FAIL=1; continue; }
-  xcrun simctl launch --terminate-running-process "$UDID" "$BID" > "$OUT/$TAG.launch.txt" 2>&1; cat "$OUT/$TAG.launch.txt"
+  xcrun simctl launch --terminate-running-process --stdout="$OUT/$TAG.stdout.txt" --stderr="$OUT/$TAG.stderr.txt" "$UDID" "$BID" > "$OUT/$TAG.launch.txt" 2>&1; cat "$OUT/$TAG.launch.txt"
   sleep 4; xcrun simctl io "$UDID" screenshot "$OUT/${TAG}_1_intro.png" >/dev/null 2>&1
   sleep 12; xcrun simctl io "$UDID" screenshot "$OUT/${TAG}_2_despues.png" >/dev/null 2>&1
   if xcrun simctl spawn "$UDID" launchctl list | grep -q "UIKitApplication:$BID"; then
@@ -37,6 +37,7 @@ while IFS='|' read -r TAG UDID NAME; do
   else echo ">>> $NAME: LA APP SE CERRO"; FAIL=1; fi
   xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' --style compact 2>/dev/null > "$OUT/$TAG.full.txt"
   tail -60 "$OUT/$TAG.full.txt" > "$OUT/$TAG.log.txt"
+  echo "--- salida de la app ($NAME) ---"; cat "$OUT/$TAG.stdout.txt" "$OUT/$TAG.stderr.txt" 2>/dev/null | cut -c1-420 | head -40
   echo "--- mensajes de la app ($NAME) ---"; grep -a -E "DBG|⚡️|\[error\]|Terminat|didFail|WebContent.*(crash|terminat)" "$OUT/$TAG.full.txt" | cut -c1-420 | head -40
   xcrun simctl shutdown "$UDID" 2>/dev/null
 done <<< "$PICK"
