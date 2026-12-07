@@ -20,3 +20,21 @@
 ## Reglas
 - No anunciar en la ficha de la App Store funciones que aún no existen.
 - Referencia de ideas: capturas de Vaultaire (compartir con límites, teléfono nuevo, iPhone y iPad).
+
+## Ideas a futuro (sin fecha; nada se toca hasta que Apple apruebe 1.0)
+
+**Cerca**
+- Guardar desde otras apps (extensión "Guardar en AryVault" en Fotos, Safari, WhatsApp).
+- Importar y borrar el original en un solo paso.
+- Bloqueo automático por tiempo y ocultar la vista previa en el selector de apps.
+- Generador de contraseñas y códigos 2FA.
+
+**Medio plazo**
+- Widget y Apple Watch para notas y contraseñas rápidas.
+- Búsqueda de texto dentro de fotos y documentos escaneados.
+- Contacto de emergencia con espera previa.
+- Autodestrucción opcional tras X intentos fallidos.
+
+**Largo plazo**
+- Bóvedas compartidas (2.0), app para Mac e iPad con la misma bóveda.
+- Bloqueo de apps específicas con la API de Tiempo en pantalla (Family Controls): requiere permiso aparte de Apple y el patrón no puede dibujarse encima de la otra app.
