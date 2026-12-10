@@ -1302,8 +1302,17 @@ function plusScreen(why){
    if(!nat){setPro(true);draw();proCelebrate(()=>o.remove());return}
    const pk=rcPk[plan];if(!rcReady||!pk){toast('Las compras estarán disponibles muy pronto',3200);return}
    busy=true;draw();
-   try{const r=await NV.Purchases.purchasePackage({aPackage:pk});busy=false;if(rcApply(r.customerInfo)){draw();proCelebrate(()=>o.remove())}else{draw();toast('No se pudo activar. Prueba «Restaurar compras»',3600)}}
-   catch(e){busy=false;draw();if(!(e&&(e.userCancelled||/cancel/i.test(String(e.message||'')))))toast('No se completó la compra',3200)}
+   let r=null,perr=null;
+   try{r=await NV.Purchases.purchasePackage({aPackage:pk})}catch(e){perr=e}
+   busy=false;
+   if(perr&&(perr.userCancelled||/cancel/i.test(String(perr.message||''))||perr.code==='1')){try{draw()}catch(e){}return}
+   let ok=false;
+   try{if(r&&r.customerInfo)ok=rcApply(r.customerInfo)}catch(e){}
+   if(!ok){try{const ci=await NV.Purchases.getCustomerInfo();ok=rcApply(ci.customerInfo)}catch(e){}}
+   if(!ok&&perr){try{const rr=await NV.Purchases.restorePurchases();ok=rcApply(rr.customerInfo)}catch(e){}}
+   try{draw()}catch(e){}
+   if(ok){try{proCelebrate(()=>o.remove())}catch(e){toast('¡Listo! Ya eres Pro',3200)}}
+   else toast(perr?'No se completó la compra. Inténtalo de nuevo o toca «Restaurar compras»':'No se pudo activar. Prueba «Restaurar compras»',4200)
   };
   const rs=$('#prs',o);if(rs)rs.onclick=async()=>{
    if(!nat){toast('Las compras se restauran desde la app del iPhone',3200);return}
