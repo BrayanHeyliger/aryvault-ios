@@ -10,6 +10,7 @@ workflows:
         BUNDLE_ID: "com.aryvault.app"
         APP_STORE_APPLE_ID: 6843023457
       node: 20
+      xcode: 26.4
     scripts:
       - name: Instalar dependencias
         script: |
