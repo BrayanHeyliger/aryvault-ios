@@ -288,6 +288,22 @@ textarea.inp{font-family:inherit;height:130px;padding:16px 18px;resize:none;line
 .dock{position:absolute;left:18px;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:30px;background:rgba(22,26,48,.94);border:1px solid #2c3157;box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:20}
 .dock button{width:62px;text-align:center;font-size:10.5px;color:#9aa0c4;display:flex;flex-direction:column;align-items:center;gap:3px;color:#C9CDEB}
 .dock .main{width:62px;height:62px;margin:-26px 0 0;border-radius:22px;background:linear-gradient(135deg,#7C5CFF,#4C8DFF);display:grid;place-items:center;box-shadow:0 12px 28px rgba(124,92,255,.55);color:#fff}
+/* ===== menú: color por sección (propuesta 1) ===== */
+.bento .t[data-s="media"]{--c:61,139,255;--sub:#B9D3FF}.bento .t[data-s="docs"]{--c:255,159,46;--sub:#FFC98A}.bento .t[data-s="pw"]{--c:43,212,138;--sub:#8FE8BE}.bento .t[data-s="voice"]{--c:155,123,255;--sub:#C4B2FF}.bento .t[data-s="notes"]{--c:255,208,67;--sub:#FFE7A0}.bento .t[data-s="intruders"]{--c:255,77,109;--sub:#FFB3C1}.bento .t[data-s="folders"]{--c:44,200,232;--sub:#A6ECF8}
+.bento .t[data-s]{background:linear-gradient(155deg,rgba(var(--c),.34),rgba(var(--c),.10) 55%,rgba(var(--c),0)),var(--s1);border-color:rgba(var(--c),.45)}
+.bento .t[data-s] .ico{background:rgb(var(--c));color:#0A0C16}.bento .t[data-s] .ico svg{stroke-width:2.3}
+.bento .t[data-s] .n{color:rgb(var(--c));font-weight:800}
+.bento .t[data-s] small,.bento .t[data-s] .snip{color:var(--sub)}
+.bento .t[data-s="pw"] .pwd{color:var(--sub)}
+.bento .t.big[data-s="media"]{border:2px solid rgb(var(--c))}.bento .t[data-s="media"] .badge{background:rgb(var(--c));border-color:transparent;color:#fff}
+.bento .t[data-s="media"] .lb{background:linear-gradient(transparent,rgba(10,26,58,.96))}.bento .t[data-s="media"] .lb:after{content:"Toca para ver todo";display:block;font-size:12.5px;color:var(--sub);margin-top:1px}
+.bento .t[data-s="voice"] .vplay{background:rgb(var(--c));box-shadow:0 8px 22px rgba(var(--c),.45)}.bento .t[data-s="voice"] .vwave s{background:#4A3F86}.bento .t[data-s="voice"] .vwave s.on{background:var(--sub)}
+.sec2{background:linear-gradient(100deg,#0F3B2C,#0E2238);border-color:rgba(43,212,138,.55)}.sec2 .rg{background:conic-gradient(#2BD48A calc(var(--p)*1%),#1E3B3A 0)}.sec2 .rg:after{background:#0F3430}.sec2 b{color:#fff;font-weight:700}.sec2 small{color:#A9E8CC}
+.sec2 .go{background:#2BD48A;color:#06281B;padding:6px 11px;border-radius:99px;font-weight:700}
+.dock{background:rgba(23,27,51,.96);border-color:rgba(255,255,255,.14)}.dock button{color:#fff;font-weight:600;font-size:11px}
+.dock #q1{--c:61,139,255}.dock #q2{--c:255,159,46}.dock #q3{--c:255,208,67}.dock #q4{--c:155,123,255}
+.dock button[id^="q"] svg{width:36px;height:36px;padding:7px;border-radius:12px;background:rgba(var(--c),.18);color:rgb(var(--c))}
+.dock .main{box-shadow:0 0 0 5px #171B33,0 12px 28px rgba(124,92,255,.55)}
 .hero{padding:15px;margin-top:4px;background:linear-gradient(145deg,rgba(124,92,255,.32),rgba(76,141,255,.14));border:1px solid rgba(124,92,255,.35);border-radius:26px;display:flex;gap:16px;align-items:center}
 .ring{width:84px;height:84px;position:relative;flex:none}.ring svg{width:84px;height:84px;transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
 .chk{display:flex;flex-direction:column;gap:7px;font-size:13.5px;text-align:left}.chk h3{font-size:16px;margin-bottom:2px}
@@ -1011,7 +1027,7 @@ function lobbyScreen(){
  const rec=media.slice().sort((a,b)=>b.ts-a.ts).slice(0,5);
  const showNov=!S.dz&&lsGet('av_nov',0)<2;
  const cat=(id,ic,t,sub)=>`<button data-s="${id}"><span class="ico3">${SV(ic)}</span><span><b>${t}</b><small>${sub}</small></span><span class="ch">${I.chev}</span></button>`;
- app.innerHTML=`<div class="scr" style="padding-bottom:120px"><div class="hdr"><div style="min-width:0;text-align:left"><p class="mu" style="font-size:15px">${greet()}</p><h1 style="font-size:clamp(28px,8vw,32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.name)}</h1></div>
+ app.innerHTML=`<div class="scr" style="padding-bottom:calc(150px + env(safe-area-inset-bottom))"><div class="hdr"><div style="min-width:0;text-align:left"><p class="mu" style="font-size:15px">${greet()}</p><h1 style="font-size:clamp(28px,8vw,32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.name)}</h1></div>
  <div style="display:flex;gap:8px"><button class="ib" id="lk" aria-label="Bloquear">${I.lock}</button><button class="ib" id="st" aria-label="Ajustes">${I.gear}</button></div></div>
  <button class="srch" id="sb" aria-label="Buscar">${SV(P.search,18)}<span>Buscar en tu bóveda</span></button>
  ${S.dz?'':`<div class="sec2" id="sec"><div class="rg" style="--p:${sc.pct}"></div><div class="tx"><b>${sc.pct}% protegida</b><small>${bk?(last?'Hace '+Math.max(1,Math.round((Date.now()-last)/864e5))+' días sin respaldo':'Aún sin respaldo'):(sc.rows.filter(r=>!r[1]).map(r=>r[0]).join(' y ')||'Todo en orden')+(bk?'':(sc.rows.some(r=>!r[1])?' sin activar':''))}</small></div>${bk?'<span class="go" id="bkg">Respaldar ›</span>':`<span class="ch">${I.chev}</span>`}</div>`}
