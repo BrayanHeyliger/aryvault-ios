@@ -299,6 +299,7 @@ textarea.inp{font-family:inherit;height:130px;padding:16px 18px;resize:none;line
 .bento .t[data-s="media"] .lb{background:linear-gradient(transparent,rgba(10,26,58,.96))}.bento .t[data-s="media"] .lb:after{content:"Toca para ver todo";display:block;font-size:12.5px;color:var(--sub);margin-top:1px}
 .bento .t[data-s="voice"] .vplay{background:rgb(var(--c));box-shadow:0 8px 22px rgba(var(--c),.45)}.bento .t[data-s="voice"] .vwave s{background:#4A3F86}.bento .t[data-s="voice"] .vwave s.on{background:var(--sub)}
 .sec2{background:linear-gradient(100deg,#0F3B2C,#0E2238);border-color:rgba(43,212,138,.55)}.sec2 .rg{background:conic-gradient(#2BD48A calc(var(--p)*1%),#1E3B3A 0)}.sec2 .rg:after{background:#0F3430}.sec2 b{color:#fff;font-weight:700}.sec2 small{color:#A9E8CC}
+.bento+.sec2{margin-top:14px}
 .sec2 .go{background:#2BD48A;color:#06281B;padding:6px 11px;border-radius:99px;font-weight:700}
 .dock{background:rgba(23,27,51,.96);border-color:rgba(255,255,255,.14)}.dock button{color:#fff;font-weight:600;font-size:11px}
 .dock #q1{--c:61,139,255}.dock #q2{--c:255,159,46}.dock #q3{--c:255,208,67}.dock #q4{--c:155,123,255}
@@ -1030,7 +1031,6 @@ function lobbyScreen(){
  app.innerHTML=`<div class="scr" style="padding-bottom:calc(150px + env(safe-area-inset-bottom))"><div class="hdr"><div style="min-width:0;text-align:left"><p class="mu" style="font-size:15px">${greet()}</p><h1 style="font-size:clamp(28px,8vw,32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.name)}</h1></div>
  <div style="display:flex;gap:8px"><button class="ib" id="lk" aria-label="Bloquear">${I.lock}</button><button class="ib" id="st" aria-label="Ajustes">${I.gear}</button></div></div>
  <button class="srch" id="sb" aria-label="Buscar">${SV(P.search,18)}<span>Buscar en tu bóveda</span></button>
- ${S.dz?'':`<div class="sec2" id="sec"><div class="rg" style="--p:${sc.pct}"></div><div class="tx"><b>${sc.pct}% protegida</b><small>${bk?(last?'Hace '+Math.max(1,Math.round((Date.now()-last)/864e5))+' días sin respaldo':'Aún sin respaldo'):(sc.rows.filter(r=>!r[1]).map(r=>r[0]).join(' y ')||'Todo en orden')+(bk?'':(sc.rows.some(r=>!r[1])?' sin activar':''))}</small></div>${bk?'<span class="go" id="bkg">Respaldar ›</span>':`<span class="ch">${I.chev}</span>`}</div>`}
  ${updInfo&&!S.dz?`<div class="nov" id="upd"><span class="ico2">${SV(P.star)}</span><span style="flex:1"><b>Nueva versión ${esc(updInfo.v)}</b><small>Actualiza para tener lo último</small></span><span class="tag">Actualizar</span></div>`:''}
  <div class="bento">
   <button class="t big" data-s="media"><span class="badge">${nTxt(media.length,'elemento','elementos')}</span>${rec.length?`<div class="ph n${Math.min(3,rec.length)}">${rec.slice(0,3).map(x=>`<div><img data-t="${x.id}" alt=""></div>`).join('')}</div>`:`<div class="ph0">${SV(P.img,34)}</div>`}<div class="lb"><b>Fotos y videos</b></div></button>
@@ -1041,7 +1041,8 @@ function lobbyScreen(){
    if(S.vault.ipub&&!S.dz)sm.push(`<button class="t intr" data-s="intruders"><span class="ico">${SV(P.cam,18)}</span><b>Intrusos</b><small id="ixn">Fotos de quien falló tu patrón</small><span class="ct" id="ixb" style="display:none"></span></button>`);
    if(fols.length)sm.push(`<button class="t" data-s="folders"><span class="ico">${SV('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',18)}</span><b>Carpetas</b><small>${nTxt(fols.length,'carpeta','carpetas')}</small></button>`);
    if(sm.length%2)sm[sm.length-1]=sm[sm.length-1].replace('class="t','class="t wide');return sm.join('')})()}
- </div></div>
+ </div>
+ ${S.dz?'':`<div class="sec2" id="sec"><div class="rg" style="--p:${sc.pct}"></div><div class="tx"><b>${sc.pct}% protegida</b><small>${bk?(last?'Hace '+Math.max(1,Math.round((Date.now()-last)/864e5))+' días sin respaldo':'Aún sin respaldo'):(sc.rows.filter(r=>!r[1]).map(r=>r[0]).join(' y ')||'Todo en orden')+(bk?'':(sc.rows.some(r=>!r[1])?' sin activar':''))}</small></div>${bk?'<span class="go" id="bkg">Respaldar ›</span>':`<span class="ch">${I.chev}</span>`}</div>`}</div>
  <div class="dock"><button id="q1">${SV(P.cam,22)}Foto</button><button id="q2">${SV(P.scan,22)}Escanear</button><button class="main" id="fb" aria-label="Agregar">${I.plus}</button><button id="q3">${SV(P.note,22)}Nota</button><button id="q4">${SV(P.mic,22)}Voz</button></div>`;
  fillThumbs(app);ixCount();
  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sect=b.dataset.s;sq2='';mf='all';nsr=false;folder=null;q='';render()});
