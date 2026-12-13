@@ -144,3 +144,18 @@ workflows:
           bash scripts/sim_test.sh "$CM_BUILD_DIR/dd/Build/Products/Release-iphonesimulator/App.app" "$CM_BUILD_DIR/resultado"
     artifacts:
       - resultado/**
+  ventana-nombre-test:
+    name: AryVault - prueba de la ventana del nombre (teclado real)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 20
+      xcode: 26.4
+    scripts:
+      - name: Preparar proyecto iOS
+        script: bash scripts/prepare_ios.sh
+      - name: Probar la ventana del nombre en iPhone y iPad
+        script: bash scripts/ventana_test/run.sh "$CM_BUILD_DIR/resultado"
+    artifacts:
+      - resultado/comparacion.png
+      - resultado/videos/**

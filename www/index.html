@@ -69,6 +69,10 @@ p{margin:0}
 @keyframes fd{from{opacity:0}to{opacity:1}}
 .sheet{width:100%;max-height:90%;overflow:auto;background:var(--s1);border-top:1px solid var(--line);border-radius:32px 32px 0 0;padding:12px 24px calc(50px + env(safe-area-inset-bottom));animation:up .28s ease}
 @keyframes up{from{transform:translateY(40px)}to{transform:none}}
+.ov.askov{align-items:flex-start;justify-content:center;animation:fd .16s}
+.sheet.ask{position:absolute;left:50%;top:0;width:calc(100% - 32px);max-width:480px;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:28px;padding:24px 22px 10px;transform:translateX(-50%);box-shadow:0 24px 60px rgba(0,0,0,.5);animation:askin .2s ease}
+.sheet.ask.mv{transition:top .22s ease}
+@keyframes askin{from{opacity:0;transform:translateX(-50%) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
 .sbk{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--mu);font:inherit;font-size:16px;font-weight:600;padding:2px 0;margin:-6px 0 8px -4px;cursor:pointer}.sbk svg{width:20px;height:20px}
 
 .grab{width:40px;height:4px;border-radius:9px;background:rgba(255,255,255,.18);margin:0 auto 16px}
@@ -663,9 +667,20 @@ function fmt(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 function askText(title,sub,val,ph){return new Promise(res=>{
- const o=overlay(`<div class="sheet"><div class="grab"></div><h2>${esc(title)}</h2><p class="mu" style="margin:8px 0 18px;font-size:16px">${esc(sub||'')}</p><input class="inp" id="tx" maxlength="40" placeholder="${esc(ph||'')}" value="${esc(val||'')}"><div class="sp"></div><button class="btn pri" id="ok">Guardar</button><button class="link" id="no" style="width:100%">Cancelar</button></div>`);
- const i=$('#tx',o);setTimeout(()=>i.focus(),120);
- const done=v=>{o.remove();res(v)};
+ /* tarjeta centrada en la zona que queda libre sobre el teclado, desde el primer momento */
+ const o=overlay(`<div class="sheet ask" role="dialog" aria-modal="true"><h2>${esc(title)}</h2>${sub?`<p class="mu" style="margin:8px 0 0;font-size:16px">${esc(sub)}</p>`:''}<input class="inp" id="tx" maxlength="40" placeholder="${esc(ph||'')}" value="${esc(val||'')}" autocomplete="off" enterkeyhint="done" style="margin-top:18px"><div class="sp"></div><button class="btn pri" id="ok">Guardar</button><button class="link" id="no" style="width:100%">Cancelar</button></div>`,'ov askov');
+ const c=$('.sheet',o),i=$('#tx',o),vv=window.visualViewport;
+ const kbGuess=()=>{const w=innerWidth,h=innerHeight,tab=Math.min(w,h)>=600,land=w>h;return Math.round(h*(tab?(land?.5:.34):(land?.56:.42)))};
+ const place=(first)=>{if(!c.isConnected)return;
+  const H=innerHeight,kbUp=vv&&vv.height<H-80,vTop=vv?vv.pageTop:(window.scrollY||0),vH=kbUp?vv.height:H-kbGuess();
+  const sTop=parseFloat(getComputedStyle(app).paddingTop)||0,a=Math.max(sTop,vTop)+12,b=vTop+vH-12,ch=c.offsetHeight;
+  let y=Math.max(a,a+(b-a-ch)/2);
+  if(!first){const cur=parseFloat(c.style.top)||0;if(cur>=a-1&&cur+ch<=b+1)return}
+  c.style.top=Math.round(y)+'px'};
+ place(true);requestAnimationFrame(()=>c.classList.add('mv'));
+ const onv=()=>place(false);if(vv){vv.addEventListener('resize',onv);vv.addEventListener('scroll',onv)}
+ setTimeout(()=>{try{i.focus({preventScroll:true})}catch(e){i.focus()}},120);
+ const done=v=>{if(vv){vv.removeEventListener('resize',onv);vv.removeEventListener('scroll',onv)}i.blur();o.remove();res(v)};
  $('#ok',o).onclick=()=>done(i.value.trim()||null);$('#no',o).onclick=()=>done(null);
  i.onkeydown=e=>{if(e.key==='Enter')done(i.value.trim()||null)};
  o.addEventListener('click',e=>{if(e.target===o)done(null)});
@@ -858,7 +873,10 @@ async function startSetup(){
  const p=await patternPrompt({title:'Dibuja tu patrón',validate:async p=>(await tryUnlock(p))?'Ese patrón ya abre otra bóveda':null});if(!p)return;
  const name=await askText('Nombre de la bóveda','Solo tú lo verás.','Mi bóveda','Mi bóveda')||'Mi bóveda';
  const s=await createVault(p,name);await phraseScreen(s.phrase);openSession(s);
+ setTimeout(askReviewOnce,2500);
 }
+/* pide la reseña de Apple una sola vez, tras crear la primera bóveda; Apple decide si la muestra */
+function askReviewOnce(){try{const R=window.__AVN&&window.__AVN.InAppReview;if(!isNative()||!R||localStorage.getItem('av_rev1'))return;localStorage.setItem('av_rev1','1');R.requestReview().catch(()=>{})}catch(e){}}
 async function openSession(s){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}S=s;fails=0;lockUntil=0;saveLock();folder=null;sect=null;sq2='';await loadItems();setView('vault');if(!s.dz){setTimeout(showIntruders,450);setTimeout(maybeNews,1100)}}
 let calcOpen=false;
 const getCalcCode=()=>{try{return localStorage.getItem('av_calc')||''}catch(e){return ''}};
