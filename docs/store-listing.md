@@ -1,14 +1,14 @@
 # AryVault · textos para App Store Connect (copiar y pegar)
 
 ## Información de la app
-- **Nombre (máx. 30):** AryVault: Bóveda privada
-- **Subtítulo (máx. 30):** Fotos y notas bajo patrón
+- **Nombre (máx. 30):** AryVault: Ocultar Fotos  *(desde la 1.0.1; antes "AryVault: Bóveda privada", el acento dejaba el enlace como b%C3%B3veda)*
+- **Subtítulo (máx. 30):** Bóveda privada con patrón
 - **Categoría principal:** Utilidades · **Secundaria:** Productividad
 - **Clasificación por edades:** 4+ (sin contenido ofensivo ni acceso web libre)
 - **Derechos de autor:** 2026 Brayan A. Heyliger
 - **URL de soporte:** https://brayanheyliger.github.io/aryvault-ios/
 - **URL de política de privacidad:** https://brayanheyliger.github.io/aryvault-ios/privacy.html
-- **Palabras clave (máx. 100, sin espacios):** bóveda,privada,fotos,ocultar,candado,contraseñas,notas,cifrado,secreto,patrón,seguridad,intruso
+- **Palabras clave (máx. 100, sin espacios):** videos,secretas,galeria,album,candado,contraseñas,notas,cifrado,seguridad,intruso,vault  *(sin repetir palabras del nombre ni del subtítulo: Apple ya las cuenta)*
 
 ## Texto promocional (máx. 170)
 Guarda fotos, videos, documentos y contraseñas en una bóveda cifrada que solo se abre con tu patrón. Sin cuentas ni nube: todo se queda en tu iPhone.
@@ -32,7 +32,9 @@ Términos de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeu
 Política de privacidad: https://brayanheyliger.github.io/aryvault-ios/privacy.html
 
 ## Novedades de esta versión
-Primera versión pública de AryVault: bóveda cifrada con patrón, foto del intruso, notas de voz, varias bóvedas y respaldo cifrado.
+**1.0.1:** La guía de inicio ahora aparece a todos los usuarios nuevos hasta que la terminan o la saltan.
+
+**1.0:** Primera versión pública de AryVault: bóveda cifrada con patrón, foto del intruso, notas de voz, varias bóvedas y respaldo cifrado.
 
 ## Notas para el revisor
 AryVault no usa cuentas ni inicio de sesión. Al abrir la app por primera vez, toca "Crear bóveda", dibuja un patrón (por ejemplo una L con 4 o más puntos) y repítelo para confirmarlo. Esa es tu bóveda de prueba.
