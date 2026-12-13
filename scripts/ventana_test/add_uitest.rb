@@ -13,6 +13,8 @@ t.add_dependency(app)
 t.build_configurations.each do |c|
   bs = c.build_settings
   bs['TEST_TARGET_NAME'] = 'App'
+  bs['PRODUCT_NAME'] = '$(TARGET_NAME)'
+  bs['PRODUCT_MODULE_NAME'] = 'AppUITests'
   bs['SWIFT_VERSION'] = '5.0'
   bs['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.aryvault.app.uitests'
   bs['GENERATE_INFOPLIST_FILE'] = 'YES'
