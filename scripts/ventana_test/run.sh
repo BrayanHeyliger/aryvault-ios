@@ -81,4 +81,6 @@ done <<< "$PICK"
 pip3 install --quiet pillow 2>&1 | tail -2
 python3 "$HERE/hoja.py" "$OUT" && ls -la "$OUT/comparacion.png"
 grep -h -E "MEDIDA|ABRIO" "$OUT"/*.test.txt
+set +x
+python3 "$HERE/imprimir.py" "$OUT"
 exit 0
