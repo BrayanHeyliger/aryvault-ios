@@ -63,10 +63,16 @@ while IFS='|' read -r TAG UDID NAME; do
   rm -rf /tmp/avshots
   TEST_RUNNER_SHOTS_DIR="$OUT/capturas/$TAG" xcodebuild test-without-building -xctestrun "$XR" -destination "id=$UDID" \
     > "$OUT/$TAG.test.txt" 2>&1
-  echo "resultado xcodebuild: $?"
+  RC=$?; echo "resultado xcodebuild: $RC"
+  if [ "$RC" != "0" ] && ! grep -q "MEDIDA" "$OUT/$TAG.test.txt"; then
+    echo "reintento en $NAME"; sleep 10
+    TEST_RUNNER_SHOTS_DIR="$OUT/capturas/$TAG" xcodebuild test-without-building -xctestrun "$XR" -destination "id=$UDID" \
+      > "$OUT/$TAG.test.txt" 2>&1
+    echo "resultado reintento: $?"
+  fi
   if [ -d /tmp/avshots ] && [ -z "$(ls -A "$OUT/capturas/$TAG" 2>/dev/null)" ]; then mkdir -p "$OUT/capturas/$TAG"; cp /tmp/avshots/*.png "$OUT/capturas/$TAG/" 2>/dev/null; fi
   kill -INT $RP; wait $RP 2>/dev/null
-  grep -E "MEDIDA|error:|failed|passed|Test Case" "$OUT/$TAG.test.txt" | head -40
+  grep -E "MEDIDA|ABRIO|error:|failed|passed|Test Case" "$OUT/$TAG.test.txt" | head -40
   echo "NOMBRE $TAG = $NAME"
   ls "$OUT/capturas/$TAG" 2>/dev/null | head -30
   xcrun simctl shutdown "$UDID" 2>/dev/null
@@ -74,5 +80,5 @@ done <<< "$PICK"
 # 6) Hoja de comparacion
 pip3 install --quiet pillow 2>&1 | tail -2
 python3 "$HERE/hoja.py" "$OUT" && ls -la "$OUT/comparacion.png"
-grep -h "MEDIDA" "$OUT"/*.test.txt
+grep -h -E "MEDIDA|ABRIO" "$OUT"/*.test.txt
 exit 0

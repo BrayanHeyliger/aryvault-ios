@@ -11,7 +11,7 @@ function askTextAntes(title,sub,val,ph){return new Promise(res=>{
 
 function barra(){if(document.getElementById('tbar')||!window.app)return;
  const b=document.createElement('div');b.id='tbar';
- b.style.cssText='position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);z-index:30;display:flex;gap:10px;justify-content:center';
+ b.style.cssText='position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);z-index:2147483000;display:flex;gap:10px;justify-content:center';
  const st='padding:10px 16px;border-radius:12px;background:#2a2f4a;color:#fff;font:600 15px -apple-system,sans-serif';
  b.innerHTML='<button id="tA" style="'+st+'">Probar antes</button><button id="tD" style="'+st+'">Probar despues</button>';
  document.body.appendChild(b);

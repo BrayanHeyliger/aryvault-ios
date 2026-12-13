@@ -27,25 +27,32 @@ final class VentanaNombreUITests: XCTestCase {
     func probar(_ app: XCUIApplication, _ boton: String, _ tag: String) {
         let b = app.buttons[boton]
         XCTAssertTrue(b.waitForExistence(timeout: 90), "no aparece \(boton)")
-        Thread.sleep(forTimeInterval: 1.0)
-        shot("\(tag)_00")
-        b.tap()
-        let t0 = Date()
-        var i = 1
-        for t in [0.1, 0.3, 0.6, 1.0, 2.0] {
-            let w = t - Date().timeIntervalSince(t0)
-            if w > 0 { Thread.sleep(forTimeInterval: w) }
-            let real = Date().timeIntervalSince(t0)
-            shot(String(format: "%@_%02d_%03d", tag, i, Int(real * 100)))
-            i += 1
+        // calentamiento: abrir y cerrar una vez para que la app este lista
+        for _ in 0..<4 {
+            b.tap()
+            if app.textFields.firstMatch.waitForExistence(timeout: 3) { break }
         }
-        for t in [0.0, 1.0] {
-            if t > 0 { Thread.sleep(forTimeInterval: t) }
+        app.terminate(); app.launch()
+        XCTAssertTrue(b.waitForExistence(timeout: 90), "no aparece \(boton)")
+        Thread.sleep(forTimeInterval: 3.0)
+        for intento in 1...3 {
+            shot("\(tag)_00")
+            b.tap()
+            let t0 = Date()
+            var i = 1
+            for t in [0.1, 0.3, 0.6, 1.0, 2.0] {
+                let w = t - Date().timeIntervalSince(t0)
+                if w > 0 { Thread.sleep(forTimeInterval: w) }
+                let real = Date().timeIntervalSince(t0)
+                shot(String(format: "%@_%02d_%03d", tag, i, Int(real * 100)))
+                i += 1
+            }
             medir(app, tag, Date().timeIntervalSince(t0))
+            if app.textFields.firstMatch.exists { print("ABRIO \(tag) intento \(intento)"); break }
+            print("NO ABRIO \(tag) intento \(intento)")
+            Thread.sleep(forTimeInterval: 2.0)
         }
-        let c = app.buttons["Cancelar"]
-        if c.exists { c.tap() }
-        Thread.sleep(forTimeInterval: 2.0)
+        app.terminate()
     }
 
     func testVentanaNombre() throws {
@@ -53,7 +60,6 @@ final class VentanaNombreUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         probar(app, "Probar antes", "antes")
-        app.terminate()
         app.launch()
         probar(app, "Probar despues", "despues")
     }

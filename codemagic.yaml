@@ -157,8 +157,4 @@ workflows:
       - name: Probar la ventana del nombre en iPhone y iPad
         script: bash scripts/ventana_test/run.sh "$CM_BUILD_DIR/resultado"
     artifacts:
-      - resultado/hoja_1_iphone_pequeno.png
-      - resultado/hoja_2_iphone_grande.png
-      - resultado/hoja_3_ipad.png
       - resultado/comparacion.png
-      - resultado/videos/**
