@@ -20,7 +20,7 @@ final class VentanaNombreUITests: XCTestCase {
         let kf = k.exists ? k.frame : .zero
         let tapado = kf != .zero && ff != .zero && ff.maxY > kf.minY
         let s = String(format: "MEDIDA %@ t=%.2f campo_y=%.0f campo_abajo=%.0f guardar_abajo=%.0f teclado_arriba=%.0f pantalla=%.0f tapado=%@",
-                       tag, t, ff.minY, ff.maxY, gf.maxY, kf == .zero ? -1 : kf.minY, app.frame.height, tapado ? "SI" : "NO")
+                       tag, t, ff.minY, ff.maxY, gf.maxY, kf == .zero ? CGFloat(-1) : kf.minY, app.frame.height, tapado ? "SI" : "NO")
         print(s)
     }
 
@@ -32,7 +32,7 @@ final class VentanaNombreUITests: XCTestCase {
         b.tap()
         let t0 = Date()
         var i = 1
-        for t in [0.08, 0.2, 0.35, 0.55, 0.8, 1.2, 2.2] {
+        for t in [0.1, 0.3, 0.6, 1.0, 2.0] {
             let w = t - Date().timeIntervalSince(t0)
             if w > 0 { Thread.sleep(forTimeInterval: w) }
             let real = Date().timeIntervalSince(t0)
@@ -53,6 +53,8 @@ final class VentanaNombreUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         probar(app, "Probar antes", "antes")
+        app.terminate()
+        app.launch()
         probar(app, "Probar despues", "despues")
     }
 }

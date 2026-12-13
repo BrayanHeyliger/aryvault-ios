@@ -60,9 +60,11 @@ while IFS='|' read -r TAG UDID NAME; do
   sleep 5
   xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/videos/$TAG.mp4" & RP=$!
   sleep 2
-  xcodebuild test-without-building -xctestrun "$XR" -destination "id=$UDID" \
-    TEST_RUNNER_SHOTS_DIR="$OUT/capturas/$TAG" > "$OUT/$TAG.test.txt" 2>&1
+  rm -rf /tmp/avshots
+  TEST_RUNNER_SHOTS_DIR="$OUT/capturas/$TAG" xcodebuild test-without-building -xctestrun "$XR" -destination "id=$UDID" \
+    > "$OUT/$TAG.test.txt" 2>&1
   echo "resultado xcodebuild: $?"
+  if [ -d /tmp/avshots ] && [ -z "$(ls -A "$OUT/capturas/$TAG" 2>/dev/null)" ]; then mkdir -p "$OUT/capturas/$TAG"; cp /tmp/avshots/*.png "$OUT/capturas/$TAG/" 2>/dev/null; fi
   kill -INT $RP; wait $RP 2>/dev/null
   grep -E "MEDIDA|error:|failed|passed|Test Case" "$OUT/$TAG.test.txt" | head -40
   echo "NOMBRE $TAG = $NAME"

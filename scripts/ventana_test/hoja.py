@@ -31,3 +31,16 @@ for dev,filas in bloques:
         y+=hh+40
     y+=20
 img.save(os.path.join(out,"comparacion.png"));print("hoja lista",img.size)
+# una hoja por equipo, mas facil de ver
+for dev,filas in bloques:
+    hh=50+sum(max(i.height for i,_ in ims)+40 for _,ims in filas)
+    cc=max(len(ims) for _,ims in filas)
+    im2=Image.new("RGB",(LW+cc*(W+10)+10,hh),"white");d2=ImageDraw.Draw(im2);y=0
+    d2.text((10,10),dev.split("_",1)[1].replace("_"," "),fill="black",font=F);y=50
+    for tag,ims in filas:
+        d2.text((10,y+60),"ANTES" if tag=="antes" else "AHORA",fill=(200,0,0) if tag=="antes" else (0,140,60),font=F)
+        x=LW;m=0
+        for i2,t in ims:
+            d2.text((x+4,y),t,fill="black",font=f2);im2.paste(i2,(x,y+28));x+=W+10;m=max(m,i2.height)
+        y+=m+40
+    im2.save(os.path.join(out,"hoja_"+dev+".png"));print("hoja",dev,im2.size)
