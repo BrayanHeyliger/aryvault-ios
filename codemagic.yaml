@@ -121,6 +121,19 @@ workflows:
         auth: integration
         submit_to_testflight: false
 
+  menu-y-guia-test:
+    name: AryVault - prueba del menú nuevo y la guía (sin subir a Apple)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 20
+    scripts:
+      - name: Preparar proyecto iOS
+        script: bash scripts/prepare_ios.sh
+      - name: Probar la guía y el menú en iPhone y iPad
+        script: bash scripts/menu_test/run.sh "$CM_BUILD_DIR/resultado"
+    artifacts:
+      - resultado/menu_y_guia.png
   ios-simulator-test:
     name: AryVault - prueba en simuladores (iPad e iPhone)
     instance_type: mac_mini_m2
