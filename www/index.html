@@ -532,7 +532,7 @@ function showNews(all){
  $('#nwx',o).onclick=()=>o.remove();
 }
 function maybeNews(){let v=null;try{v=localStorage.getItem('av_ver')}catch(e){}try{localStorage.setItem('av_ver',APP_V)}catch(e){}
- if(v!==APP_V&&tourSeen()&&!document.querySelector('#ixv'))showNews(false)}
+ if(v!==APP_V&&(tourSeen()||tourOld())&&!document.querySelector('#ixv'))showNews(false)}
 async function checkUpdate(){
  if(!isNative())return;
  try{const r=await fetch('https://itunes.apple.com/lookup?bundleId=com.aryvault.app',{cache:'no-store'}),j=await r.json(),a=j.results&&j.results[0];
@@ -858,6 +858,7 @@ function welcomeBg(){
  return `<div class="wbg"><i class="w1"></i><i class="w2"></i><i class="w3"></i>${Array.from({length:16},(_,k)=>`<b style="left:${(k*37+11)%97}%;width:${2+k%3}px;height:${2+k%3}px;animation-duration:${14+(k*5)%13}s;animation-delay:-${(k*7)%19}s"></b>`).join('')}</div>`;
 }
 function welcome(){
+ const keep=[...app.querySelectorAll('.gd')];// no borrar la guía si la pantalla se vuelve a dibujar
  app.innerHTML=`${welcomeBg()}<div class="scr"><div style="height:30px"></div>
  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;margin-top:6vh"><div class="logo">${I.key}</div><h1>AryVault</h1>
  <p class="mu" style="font-size:18px;line-height:1.55;max-width:330px">Tus fotos, videos, archivos y notas, cifrados en tu dispositivo. Solo tu patrón los abre.</p>
@@ -868,6 +869,7 @@ function welcome(){
  <button class="btn sec" id="gdl" style="height:40px;width:auto;align-self:center;padding:0 20px;border-radius:999px;font-size:14px;font-weight:500;color:var(--mut,#a8abc2)">Ver cómo funciona</button>
  <label class="link" style="cursor:pointer">Restaurar un respaldo<input type="file" id="imp" accept=".json,application/json" hidden></label></div>`;
  $('#mk').onclick=startSetup;$('#gdl').onclick=()=>showTour();$('#imp').onchange=e=>importBackup(e.target.files[0]);
+ keep.forEach(n=>app.appendChild(n));
 }
 async function startSetup(){
  const p=await patternPrompt({title:'Dibuja tu patrón',validate:async p=>(await tryUnlock(p))?'Ese patrón ya abre otra bóveda':null});if(!p)return;
@@ -1285,14 +1287,16 @@ function guide(steps,opt){opt=opt||{};let i=0;
   const sk=w.querySelector('#gsk');if(sk)sk.onclick=fin;
   w.querySelector('#gnx').onclick=()=>{if(last)fin();else{i++;draw()}};
  };draw();return o}
-const tourSeen=()=>{try{return localStorage.getItem('av_tour')==='1'}catch(e){return true}};
+// La guía cuenta como vista solo cuando el usuario la termina o la salta (antes se marcaba al abrirse)
+const tourSeen=()=>{try{return localStorage.getItem('av_tour2')==='1'}catch(e){return true}};
+const tourOld=()=>{try{return localStorage.getItem('av_tour')==='1'}catch(e){return true}};
 function tourSteps(){return [
  {art:artPat,t:'Tu patrón es la llave',d:'Dibújalo para abrir tu bóveda. Nadie más puede abrirla, ni siquiera nosotros.'},
  {art:artTiles,t:'Guarda lo que quieras',d:'Toca el botón + y agrega fotos, videos, archivos o notas. Todo se cifra antes de guardarse.'},
  {art:()=>artIcon(I.lock),t:'Se bloquea sola',d:'Al salir de la app, la bóveda se cierra. Solo tu patrón la vuelve a abrir.'},
  {art:artDecoy,t:'Bóveda señuelo',d:'Si te obligan a abrirla, otro patrón muestra una bóveda falsa. La real queda oculta.'},
  {art:artCam,t:'Foto del intruso',d:'Si alguien falla tu patrón, AryVault le toma una foto en silencio y tú la ves al entrar.'}]}
-function showTour(done){try{localStorage.setItem('av_tour','1')}catch(e){}guide(tourSteps(),{done:'Abrir mi bóveda',onDone:done})}
+function showTour(done){if(document.querySelector('.gd'))return;guide(tourSteps(),{done:'Abrir mi bóveda',onDone:()=>{try{localStorage.setItem('av_tour2','1');localStorage.setItem('av_tour','1')}catch(e){}done&&done()}})}
 function proCelebrate(done){
  guide([
   {art:artCheck,t:'¡Felicidades!',d:'Ya eres Pro. Gracias por apoyar AryVault: esto es lo que acabas de desbloquear.',btn:'Ver mis beneficios'},
@@ -1730,7 +1734,7 @@ function introSound(){
  await new Promise(r=>setTimeout(r,Math.max(0,2500-(Date.now()-t1))));
  const sp=$('#sp');if(sp){sp.classList.add('out');await new Promise(r=>setTimeout(r,380))}
  setView(vs.length?'lock':'welcome');
- if(!tourSeen())setTimeout(()=>showTour(),250);
+ if(!vs.length&&!tourSeen())setTimeout(()=>{if(view==='welcome')showTour()},250);
  window.__av={DB,tryUnlock,WORDS:()=>WORDS.length};
 })();
 </script>
